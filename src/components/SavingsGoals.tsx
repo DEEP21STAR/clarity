@@ -125,9 +125,9 @@ function GoalCard({ goal, onUpdate, onRemove, onLogContribution }: {
           <PiggyBank className="w-6 h-6 text-emerald-300 shrink-0" />
         )}
         <div className="flex-1 pr-14">
-          <div className="flex justify-between text-sm">
-            <span className="text-white/60">{formatCurrency(goal.contributedAmount)} of {formatCurrency(goal.targetAmount)}</span>
-            <span className="text-white/55">{progress.toFixed(0)}%</span>
+          <div className="flex justify-between gap-2 text-sm">
+            <span className="min-w-0 break-words text-white/60">{formatCurrency(goal.contributedAmount)} of {formatCurrency(goal.targetAmount)}</span>
+            <span className="shrink-0 text-white/55">{progress.toFixed(0)}%</span>
           </div>
           {!ringView && (
             <div className="mt-2 h-2 rounded-full bg-white/5 overflow-hidden">
