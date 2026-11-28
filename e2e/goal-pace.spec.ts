@@ -38,6 +38,10 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
       await expect(paces.filter({ hasText: 'Goal reached' })).toHaveCount(1)
       await page.getByLabel('Bike: weekly amount to try').fill('100')
       await expect(page.getByTestId('goal-whatif').first()).toContainText('I finish')
+      await page.getByLabel('Bike: weekly amount to try').fill('1')
+      await expect(page.getByTestId('goal-whatif').first()).toContainText(/20\d\d\./) // far future shows the year
+      const box = await page.getByLabel('Bike: weekly amount to try').boundingBox()
+      expect(box!.height).toBeGreaterThanOrEqual(43)
       await page.getByLabel('Bike: weekly amount to try').fill('0')
       await expect(page.getByTestId('goal-whatif')).toHaveCount(0)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)

@@ -124,7 +124,7 @@ function GoalCard({ goal, onUpdate, onRemove, onLogContribution }: {
         ) : (
           <PiggyBank className="w-6 h-6 text-emerald-300 shrink-0" />
         )}
-        <div className="flex-1">
+        <div className="flex-1 pr-14">
           <div className="flex justify-between text-sm">
             <span className="text-white/60">{formatCurrency(goal.contributedAmount)} of {formatCurrency(goal.targetAmount)}</span>
             <span className="text-white/55">{progress.toFixed(0)}%</span>
@@ -153,20 +153,24 @@ function GoalCard({ goal, onUpdate, onRemove, onLogContribution }: {
             {pace.state === 'due-today' && <p className="mt-1 text-xs text-amber-300" data-testid="goal-pace">Due today. {formatCurrency(pace.remaining)} still to go.</p>}
             {pace.state === 'overdue' && <p className="mt-1 text-xs text-amber-300" data-testid="goal-pace">Target date has passed. {formatCurrency(pace.remaining)} still to go; pick a new date to get a weekly figure.</p>}
             {pace.state !== 'done' && pace.remaining > 0 && (
-              <label className="mt-2 flex flex-wrap items-center gap-2 text-xs text-white/60">
+              <label className="mt-2 flex min-h-11 flex-wrap items-center gap-2 text-xs text-white/60">
                 If I save
                 <span className="text-white/55">$</span>
                 <input
                   type="number" inputMode="decimal" min="0" step="1" value={whatIf} placeholder="0"
                   aria-label={`${goal.name}: weekly amount to try`}
                   onChange={(e) => setWhatIf(e.target.value)}
-                  className="w-20 border-b border-white/10 bg-transparent text-sm tabular-nums outline-none focus:border-emerald-400/50"
+                  className="min-h-11 w-24 border-b border-white/10 bg-transparent text-sm tabular-nums outline-none focus:border-emerald-400/50"
                 />
                 a week
-                {(() => {
-                  const fin = finishDateIso(pace.remaining, parseFloat(whatIf), todayIso())
-                  return fin ? <span className="text-emerald-200" data-testid="goal-whatif">I finish {formatShortDate(fin)}.</span> : null
-                })()}
+                <span aria-live="polite" data-testid="goal-whatif-live" className="text-emerald-200">
+                  {(() => {
+                    const fin = finishDateIso(pace.remaining, parseFloat(whatIf), todayIso())
+                    if (!fin) return null
+                    const yr = fin.slice(0, 4) !== todayIso().slice(0, 4) ? ` ${fin.slice(0, 4)}` : ''
+                    return <span data-testid="goal-whatif">I finish {formatShortDate(fin)}{yr}.</span>
+                  })()}
+                </span>
               </label>
             )}
             {pace.state === 'done' && <p className="mt-1 text-xs text-emerald-300" data-testid="goal-pace">Goal reached. Well done.</p>}
