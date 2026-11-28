@@ -37,3 +37,16 @@ describe('goalPace edge cases', () => {
   })
   it('a zero target has no pace', () => { expect(goalPace({ targetAmount: 0, contributedAmount: 0, targetDate: '2027-01-29' }, '2026-11-29').state).toBe('no-date') })
 })
+
+import { finishDateIso } from '@/lib/goalPace'
+describe('finishDateIso', () => {
+  it('weekly saving to a finish date', () => {
+    expect(finishDateIso(700, 100, '2026-11-29')).toBe('2027-01-17') // 7 weeks = 49 days
+    expect(finishDateIso(50, 100, '2026-11-29')).toBe('2026-12-03') // 3.5 days rounds up to 4
+  })
+  it('unusable inputs give null', () => {
+    for (const [r, w] of [[0, 10], [100, 0], [100, -5], [NaN, 5], [100, Infinity]] as const) expect(finishDateIso(r, w, '2026-11-29')).toBeNull()
+    expect(finishDateIso(100, 5, 'bad')).toBeNull()
+    expect(finishDateIso(1e9, 1, '2026-11-29')).toBeNull()
+  })
+})

@@ -1,4 +1,4 @@
-import { goalPace, milestone, validIsoDate } from '@/lib/goalPace'
+import { finishDateIso, goalPace, milestone, validIsoDate } from '@/lib/goalPace'
 import { useState } from 'react'
 import { MoneyField } from '@/components/MoneyField'
 import { StatCard } from './StatCard'
@@ -86,6 +86,7 @@ function GoalCard({ goal, onUpdate, onRemove, onLogContribution }: {
 }) {
   const progress = goal.targetAmount > 0 ? Math.min(100, (goal.contributedAmount / goal.targetAmount) * 100) : 0
   const [ringView, setRingView] = useState(false)
+  const [whatIf, setWhatIf] = useState('')
   const RADIUS = 22
   const CIRCUMFERENCE = 2 * Math.PI * RADIUS
   return (
@@ -151,6 +152,23 @@ function GoalCard({ goal, onUpdate, onRemove, onLogContribution }: {
             )}
             {pace.state === 'due-today' && <p className="mt-1 text-xs text-amber-300" data-testid="goal-pace">Due today. {formatCurrency(pace.remaining)} still to go.</p>}
             {pace.state === 'overdue' && <p className="mt-1 text-xs text-amber-300" data-testid="goal-pace">Target date has passed. {formatCurrency(pace.remaining)} still to go; pick a new date to get a weekly figure.</p>}
+            {pace.state !== 'done' && pace.remaining > 0 && (
+              <label className="mt-2 flex flex-wrap items-center gap-2 text-xs text-white/60">
+                If I save
+                <span className="text-white/55">$</span>
+                <input
+                  type="number" inputMode="decimal" min="0" step="1" value={whatIf} placeholder="0"
+                  aria-label={`${goal.name}: weekly amount to try`}
+                  onChange={(e) => setWhatIf(e.target.value)}
+                  className="w-20 border-b border-white/10 bg-transparent text-sm tabular-nums outline-none focus:border-emerald-400/50"
+                />
+                a week
+                {(() => {
+                  const fin = finishDateIso(pace.remaining, parseFloat(whatIf), todayIso())
+                  return fin ? <span className="text-emerald-200" data-testid="goal-whatif">I finish {formatShortDate(fin)}.</span> : null
+                })()}
+              </label>
+            )}
             {pace.state === 'done' && <p className="mt-1 text-xs text-emerald-300" data-testid="goal-pace">Goal reached. Well done.</p>}
             {ms > 0 && pace.state !== 'done' && <span className="mt-1 inline-block rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 text-[11px] text-emerald-200" data-testid="goal-milestone">{ms}% of the way</span>}
           </>

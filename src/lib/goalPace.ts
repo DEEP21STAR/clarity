@@ -41,3 +41,14 @@ export function goalPace(g: { targetAmount: number; contributedAmount: number; t
 export function milestone(progressPct: number): 0 | 25 | 50 | 75 | 100 {
   return progressPct >= 100 ? 100 : progressPct >= 75 ? 75 : progressPct >= 50 ? 50 : progressPct >= 25 ? 25 : 0
 }
+
+/** Local ISO date (yyyy-mm-dd) on which saving `perWeek` dollars a week finishes the remaining amount; null when it never would or inputs are unusable. */
+export function finishDateIso(remaining: number, perWeek: number, todayIso: string): string | null {
+  if (!(remaining > 0) || !(perWeek > 0) || !Number.isFinite(remaining) || !Number.isFinite(perWeek)) return null
+  const t = parse(todayIso)
+  if (t === null) return null
+  const days = Math.ceil((Math.round(remaining * 100) * 7) / Math.round(perWeek * 100))
+  if (days > 365 * 50) return null
+  const d = new Date(t + days * DAY)
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`
+}
