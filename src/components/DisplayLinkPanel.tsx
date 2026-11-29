@@ -73,7 +73,7 @@ export function DisplayLinkPanel() {
     <StatCard label="Desk display" glow="cyan" tooltip="Optional. Sends your free-to-spend numbers, your next bill and your top savings goal to a small display on your own computer or home network.">
       <p className="mt-4 text-xs text-white/55">
         Show what is safe to spend on a small desk display. Only three numbers (free to spend, per day, days to payday), your next bill's name, amount and days away, and your top goal's name and progress go to a feed
-        on this computer or your home network (other addresses are refused). From this website use http://127.0.0.1:8780; a home-network address only works when Clarity is opened from an http page. Nothing goes to the internet. Off unless you switch it on.
+        on this computer or your home network (other addresses are refused). Your browser will ask to allow local network access once: choose Allow. On this computer use http://127.0.0.1:8780. Nothing goes to the internet. Off unless you switch it on.
       </p>
       <label className="mt-3 flex min-h-11 items-center gap-3 text-sm">
         <input type="checkbox" checked={link.enabled} onChange={(e) => update({ enabled: e.target.checked })} className="h-5 w-5 accent-cyan-400" />
