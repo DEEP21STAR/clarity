@@ -11,9 +11,7 @@ const iso = (offsetDays: number): string => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-export function isDemoUrl(search: string): boolean {
-  try { return new URLSearchParams(search).get('demo') === '1' } catch { return false }
-}
+export { isDemoSearch as isDemoUrl } from '@/lib/demoStorage'
 
 /**
  * A believable sample household ("Alex & Sam", Aotearoa) built from scratch. Deliberately does NOT spread

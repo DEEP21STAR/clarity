@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { StoreProvider, useStore, STORAGE_KEY } from '@/lib/store'
+import { DisplayPush } from '@/components/DisplayLinkPanel'
 import { buildDemoSeed, DEMO_STORAGE_KEY, isDemoUrl } from '@/lib/demoSeed'
 import { BootSequence } from './components/BootSequence'
 import { greetingFor } from '@/lib/bootMode'
@@ -338,6 +339,7 @@ export function AppContent() {
 
   return (
     <div className="min-h-screen relative">
+      <DisplayPush />
       <IdleMount delayMs={700}><AmbientBackground healthScore={healthScore} /></IdleMount>
       <CursorGlow />
       <CommandPalette tabCommands={tabCommands} />
@@ -558,11 +560,11 @@ function DemoShell() {
   return (
     <StoreProvider storageKey={DEMO_STORAGE_KEY} seedState={seed}>
       <ToastProvider>
-        <div role="region" aria-label="Demo mode" data-testid="demo-banner" className="sticky top-0 z-[70] flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-b border-amber-300/30 bg-amber-300/15 px-4 py-1.5 text-center text-xs text-amber-100 backdrop-blur">
-          <span><b>Demo</b>: sample data for Alex and Sam. Nothing here is real money and nothing is saved to your own Clarity.</span>
-          <span className="flex items-center">
-            <button type="button" onClick={reset} className="min-h-11 px-3 font-semibold underline">Reset demo</button>
-            <button type="button" onClick={exit} className="min-h-11 px-3 font-semibold underline">Use my own</button>
+        <div role="region" aria-label="Demo mode" data-testid="demo-banner" className="z-[70] flex items-center justify-between gap-2 border-b border-amber-300/30 bg-amber-300/15 px-3 text-xs text-amber-100 backdrop-blur md:sticky md:top-0 md:justify-center md:gap-4">
+          <span className="min-w-0 py-1 leading-tight"><b>Demo</b><span className="hidden sm:inline">: sample data for Alex and Sam. Nothing here is real money and nothing is saved to your own Clarity.</span><span className="sm:hidden"> · sample data, nothing saved</span></span>
+          <span className="flex shrink-0 items-center">
+            <button type="button" onClick={reset} className="min-h-11 px-2 font-semibold underline">Reset</button>
+            <button type="button" onClick={exit} className="min-h-11 px-2 font-semibold underline">Use my own</button>
           </span>
         </div>
         <AppContent />

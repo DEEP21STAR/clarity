@@ -13,6 +13,7 @@ import { Plus, Trash2, Volume2, VolumeX, AlertTriangle, Info, ShieldCheck, Coffe
 import { useUndoableDelete } from '@/lib/useUndoableDelete'
 import { DateField } from './DateField'
 import { Help } from './Help'
+import { DisplayLinkPanel } from './DisplayLinkPanel'
 import { isNotificationSupported, getNotificationPermission, requestNotificationPermission } from '@/lib/notifications'
 import { isSpeechRecognitionSupported, startListening, parseVoiceTranscript } from '@/lib/voiceInput'
 
@@ -481,6 +482,8 @@ export function Tools() {
       </StatCard>
 
       <DataExportPanel />
+
+      <DisplayLinkPanel />
 
       {/* 2026-09-23 — Clarity is free, donation-supported (same honor-system model as NUTRYOS),
           the ONE shared Buy Me a Coffee page used by every Whetū dashboard (2026-11-28, Deep: same link for all). Keep it in step with dashboards.whetudigital.co.nz/support.js. */}
