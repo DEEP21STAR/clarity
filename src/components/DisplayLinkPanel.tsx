@@ -60,6 +60,7 @@ export function DisplayLinkPanel() {
   const update = (p: Partial<DisplayLink>) => {
     const n = { ...link, ...p }; setLink(n); saveDisplayLink(n)
     if (p.enabled && payload) { void pushSafeToSpend(n.url, payload); void pushAppTiles(n.url, appTiles) } // send once straight away when switched on
+    if (p.enabled === false) void pushAppTiles(link.url, []) // switching off clears the bill and goal tiles on the display
   }
   const test = async () => {
     if (!payload) { setMsg('Nothing to send yet.'); return }

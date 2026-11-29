@@ -44,6 +44,10 @@ test('desk display panel: off by default, shows address when on, never pushes fr
   await page.getByRole('button', { name: 'Send a test' }).click()
   await expect(page.getByTestId('display-link-msg')).toContainText('Sent')
   expect(pushes.length).toBeGreaterThan(0)
+  // switching off clears the bill and goal tiles
+  const n0 = pushes.length
+  await box.uncheck()
+  await expect.poll(() => pushes.length).toBeGreaterThan(n0)
   // demo mode never pushes sample numbers
   pushes.length = 0
   await page.goto('./?demo=1&tab=upcoming')
