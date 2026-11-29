@@ -6,7 +6,7 @@ import { computeLiveFunds } from '@/lib/liveFunds'
 import { computeSafeToSpend } from '@/lib/safeToSpend'
 import { todayIso } from '@/lib/utils'
 import { isDemoSearch } from '@/lib/demoStorage'
-import { buildAppTiles, buildSafePayload, isLocalFeedUrl, loadDisplayLink, pushAppTiles, pushSafeToSpend, saveDisplayLink, type DisplayLink } from '@/lib/displayLink'
+import { buildAppTiles, buildSafePayload, isLocalFeedUrl, loadDisplayLink, clearSafeToSpend, pushAppTiles, pushSafeToSpend, saveDisplayLink, type DisplayLink } from '@/lib/displayLink'
 
 /** The numbers the desk display shows: the same Live Funds and per-day allowance that Home and Upcoming already show. */
 function useSafePayload() {
@@ -60,7 +60,7 @@ export function DisplayLinkPanel() {
   const update = (p: Partial<DisplayLink>) => {
     const n = { ...link, ...p }; setLink(n); saveDisplayLink(n)
     if (p.enabled && payload) { void pushSafeToSpend(n.url, payload); void pushAppTiles(n.url, appTiles) } // send once straight away when switched on
-    if (p.enabled === false) void pushAppTiles(link.url, []) // switching off clears the bill and goal tiles on the display
+    if (p.enabled === false) { void pushAppTiles(link.url, []); void clearSafeToSpend(link.url) } // switching off clears the bill and goal tiles on the display
   }
   const test = async () => {
     if (!payload) { setMsg('Nothing to send yet.'); return }

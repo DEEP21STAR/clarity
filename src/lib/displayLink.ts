@@ -82,6 +82,17 @@ export async function pushAppTiles(baseUrl: string, tiles: AppTile[]): Promise<b
   } catch { return false }
 }
 
+/** Tells the feed to forget the money numbers (used when the link is switched off). */
+export async function clearSafeToSpend(baseUrl: string): Promise<boolean> {
+  if (!isLocalFeedUrl(baseUrl)) return false
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 4000)
+    const r = await fetch(baseUrl.replace(/\/+$/, '') + '/push/clarity', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clear: true }), signal: ctl.signal })
+    clearTimeout(t)
+    return r.ok
+  } catch { return false }
+}
+
 /** Posts the numbers; every failure is swallowed (the display just keeps its last value for up to 20 minutes). */
 export async function pushSafeToSpend(baseUrl: string, p: SafePayload): Promise<boolean> {
   if (!isLocalFeedUrl(baseUrl)) return false

@@ -34,7 +34,8 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
 
 test('desk display panel: off by default, shows address when on, never pushes from demo', async ({ page }) => {
   const pushes: string[] = []
-  await page.route('**/push/clarity', (r) => { pushes.push(r.request().url()); return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }) })
+  const clears: string[] = []
+  await page.route('**/push/clarity', (r) => { pushes.push(r.request().url()); clears.push(r.request().postData() ?? ''); return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }) })
   await page.route('**/push/app', (r) => { pushes.push(r.request().url()); return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }) })
   await openApp(page, 'tools')
   const box = page.getByLabel('Show my money on my desk display')
@@ -48,6 +49,7 @@ test('desk display panel: off by default, shows address when on, never pushes fr
   const n0 = pushes.length
   await box.uncheck()
   await expect.poll(() => pushes.length).toBeGreaterThan(n0)
+  expect(clears.some((b) => b.includes('"clear":true'))).toBe(true) // the money numbers are cleared too
   // demo mode never pushes sample numbers
   pushes.length = 0
   await page.goto('./?demo=1&tab=upcoming')
