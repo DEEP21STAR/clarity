@@ -14,6 +14,39 @@ export function saveDisplayLink(l: DisplayLink): void {
   try { localStorage.setItem(DISPLAY_LINK_KEY, JSON.stringify(l)) } catch { /* private window: it simply resets */ }
 }
 
+import type { PeriodicBill, RecurringBill, SavingsGoal } from './types'
+import { daysBetweenIso, nextMonthlyDueDate } from './logic'
+
+export interface AppTile { id: string; label: string; l2: string; value: string; fill: number; rgb: string }
+
+/** Next bill due (monthly bills and pending periodic ones) and the top savings goal, as the round display's tiles. Pure. */
+export function buildAppTiles(bills: readonly RecurringBill[], periodic: readonly PeriodicBill[], goals: readonly SavingsGoal[], todayIso: string): AppTile[] {
+  const tiles: AppTile[] = []
+  const due: { name: string; amount: number; days: number }[] = []
+  for (const b of bills) {
+    if (!b.active || b.frequency !== 'monthly') continue
+    try { due.push({ name: b.name, amount: b.amount, days: daysBetweenIso(todayIso, nextMonthlyDueDate(b.dueDay, todayIso)) }) } catch { /* skip a bill with bad data */ }
+  }
+  for (const pb of periodic) {
+    if (!pb.pendingBill) continue
+    const days = daysBetweenIso(todayIso, pb.pendingBill.dueDate)
+    if (Number.isFinite(days) && days >= 0) due.push({ name: pb.name, amount: pb.pendingBill.amount, days })
+  }
+  due.sort((a, b) => a.days - b.days)
+  const next = due.find((d) => Number.isFinite(d.days) && d.days >= 0)
+  if (next) {
+    const value = next.days === 0 ? 'Today' : next.days === 1 ? 'Tmrw' : `${next.days}d`
+    tiles.push({ id: 'bill', label: 'Next bill', l2: `${next.name} $${Math.round(next.amount)}`.slice(0, 24), value, fill: Math.max(0, Math.min(1, 1 - next.days / 30)), rgb: next.days <= 1 ? 'fb7185' : 'fbbf24' })
+  }
+  const open = goals.filter((g) => g.targetAmount > 0 && g.contributedAmount < g.targetAmount)
+  const top = [...open].sort((a, b) => b.contributedAmount / b.targetAmount - a.contributedAmount / a.targetAmount)[0]
+  if (top) {
+    const pct = Math.max(0, Math.min(1, top.contributedAmount / top.targetAmount))
+    tiles.push({ id: 'goal', label: top.name.slice(0, 26), l2: `$${Math.round(top.contributedAmount)} of $${Math.round(top.targetAmount)}`.slice(0, 24), value: `${Math.round(pct * 100)}%`, fill: pct, rgb: 'a78bfa' })
+  }
+  return tiles
+}
+
 export interface SafePayload { safe: number; perDay: number; days: number }
 /** Round for the wire: whole cents, finite numbers only, days 0..31. Returns null if anything is unusable. */
 export function buildSafePayload(liveFunds: number, perDay: number, days: number): SafePayload | null {
@@ -32,6 +65,17 @@ export function isLocalFeedUrl(raw: string): boolean {
     if (!m) return false
     const a = Number(m[1]), b = Number(m[2])
     return a === 127 || a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31)
+  } catch { return false }
+}
+
+/** Posts the bill and goal tiles through the feed's app route. Same local-only rule and silent failure as the safe-to-spend push. */
+export async function pushAppTiles(baseUrl: string, tiles: AppTile[]): Promise<boolean> {
+  if (!tiles.length || !isLocalFeedUrl(baseUrl)) return false
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 4000)
+    const r = await fetch(baseUrl.replace(/\/+$/, '') + '/push/app', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ app: 'clarity', tiles }), signal: ctl.signal })
+    clearTimeout(t)
+    return r.ok
   } catch { return false }
 }
 

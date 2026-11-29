@@ -19,3 +19,16 @@ describe('isLocalFeedUrl', () => {
     for (const u of ['https://example.com/feed', 'http://8.8.8.8', 'http://172.32.0.1', 'ftp://127.0.0.1', 'nonsense', 'http://127.0.0.1.evil.com']) expect(isLocalFeedUrl(u)).toBe(false)
   })
 })
+
+describe('buildAppTiles', () => {
+  it('shows the nearest bill and the goal closest to done', async () => {
+    const { buildAppTiles } = await import('./displayLink')
+    const bills = [{ id: 'a', name: 'Rent', amount: 400, frequency: 'monthly', dueDay: 20, active: true }, { id: 'b', name: 'Power', amount: 120.4, frequency: 'monthly', dueDay: 3, active: true }, { id: 'c', name: 'Old', amount: 5, frequency: 'monthly', dueDay: 1, active: false }]
+    const goals = [{ id: 'g1', name: 'Holiday', targetAmount: 1000, contributedAmount: 250 }, { id: 'g2', name: 'Car', targetAmount: 2000, contributedAmount: 1500 }, { id: 'g3', name: 'Done', targetAmount: 10, contributedAmount: 10 }]
+    const t = buildAppTiles(bills as never, [], goals as never, '2026-11-29')
+    expect(t.map((x) => x.id)).toEqual(['bill', 'goal'])
+    expect(t[0]).toMatchObject({ label: 'Next bill', value: '4d', l2: 'Power $120' })
+    expect(t[1]).toMatchObject({ label: 'Car', value: '75%', fill: 0.75 })
+    expect(buildAppTiles([], [], [], '2026-11-29')).toEqual([])
+  })
+})

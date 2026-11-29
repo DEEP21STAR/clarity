@@ -35,6 +35,7 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
 test('desk display panel: off by default, shows address when on, never pushes from demo', async ({ page }) => {
   const pushes: string[] = []
   await page.route('**/push/clarity', (r) => { pushes.push(r.request().url()); return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }) })
+  await page.route('**/push/app', (r) => { pushes.push(r.request().url()); return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }) })
   await openApp(page, 'tools')
   const box = page.getByLabel('Show safe-to-spend on my desk display')
   await expect(box).not.toBeChecked()
