@@ -49,6 +49,7 @@ export function Welcome({ onContinue }: { onContinue: () => void }) {
           Get started
         </button>
         <p className="mt-3 text-xs text-white/55">Takes about 2 minutes</p>
+        <a href="?demo=1" className="mt-1 inline-flex min-h-11 items-center justify-center px-3 text-sm font-semibold text-cyan-200 underline" data-testid="try-demo">Or explore a demo with sample data first</a>
       </div>
     </div>
   )

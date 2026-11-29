@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { StoreProvider, useStore, STORAGE_KEY } from '@/lib/store'
+import { buildDemoSeed, DEMO_STORAGE_KEY, isDemoUrl } from '@/lib/demoSeed'
 import { BootSequence } from './components/BootSequence'
 import { greetingFor } from '@/lib/bootMode'
 import { markBooted, whenBooted } from '@/lib/bootSignal'
@@ -549,6 +550,27 @@ function IdleMount({ children, delayMs = 500 }: { children: React.ReactNode; del
   return on ? <>{children}</> : null
 }
 
+/** ?demo=1: the whole app on a believable sample household, in its own storage key. No PIN, no boot, never touches real data. */
+function DemoShell() {
+  const [seed] = useState(buildDemoSeed)
+  const exit = () => { const u = new URL(window.location.href); u.searchParams.delete('demo'); window.location.href = u.toString() }
+  const reset = () => { try { window.localStorage.removeItem(DEMO_STORAGE_KEY) } catch { /* ignore */ } window.location.reload() }
+  return (
+    <StoreProvider storageKey={DEMO_STORAGE_KEY} seedState={seed}>
+      <ToastProvider>
+        <div role="region" aria-label="Demo mode" data-testid="demo-banner" className="sticky top-0 z-[70] flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-b border-amber-300/30 bg-amber-300/15 px-4 py-1.5 text-center text-xs text-amber-100 backdrop-blur">
+          <span><b>Demo</b>: sample data for Alex and Sam. Nothing here is real money and nothing is saved to your own Clarity.</span>
+          <span className="flex items-center">
+            <button type="button" onClick={reset} className="min-h-11 px-3 font-semibold underline">Reset demo</button>
+            <button type="button" onClick={exit} className="min-h-11 px-3 font-semibold underline">Use my own</button>
+          </span>
+        </div>
+        <AppContent />
+      </ToastProvider>
+    </StoreProvider>
+  )
+}
+
 function App() {
   const [booted, setBooted] = useState(false)
 
@@ -558,6 +580,7 @@ function App() {
   // which testing it could read or overwrite Deep's real household data.
   const isWizardDemo = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('wizard') === 'demo'
   if (isWizardDemo) return <SetupWizard />
+  if (typeof window !== 'undefined' && isDemoUrl(window.location.search)) return <DemoShell />
 
   // 2026-09-23 round 5 — "no introduction of why we're doing this... it's just dumped on
   // straight away" (Deep). Real first-run detection: computed once via useState's lazy
