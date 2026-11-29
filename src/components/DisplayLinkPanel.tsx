@@ -6,7 +6,7 @@ import { computeLiveFunds } from '@/lib/liveFunds'
 import { computeSafeToSpend } from '@/lib/safeToSpend'
 import { todayIso } from '@/lib/utils'
 import { isDemoSearch } from '@/lib/demoStorage'
-import { buildSafePayload, loadDisplayLink, pushSafeToSpend, saveDisplayLink, type DisplayLink } from '@/lib/displayLink'
+import { buildSafePayload, isLocalFeedUrl, loadDisplayLink, pushSafeToSpend, saveDisplayLink, type DisplayLink } from '@/lib/displayLink'
 
 /** The numbers the desk display shows: the same Live Funds and per-day allowance that Home and Upcoming already show. */
 function useSafePayload() {
@@ -47,9 +47,13 @@ export function DisplayLinkPanel() {
   const payload = useSafePayload()
   const [link, setLink] = useState<DisplayLink>(loadDisplayLink)
   const [msg, setMsg] = useState('')
-  const update = (p: Partial<DisplayLink>) => { const n = { ...link, ...p }; setLink(n); saveDisplayLink(n) }
+  const update = (p: Partial<DisplayLink>) => {
+    const n = { ...link, ...p }; setLink(n); saveDisplayLink(n)
+    if (p.enabled && payload) void pushSafeToSpend(n.url, payload) // send once straight away when switched on
+  }
   const test = async () => {
     if (!payload) { setMsg('Nothing to send yet.'); return }
+    if (!isLocalFeedUrl(link.url)) { setMsg('That address is not on this computer or your home network, so nothing was sent. Use an address like http://127.0.0.1:8780.'); return }
     setMsg('Sending...')
     const ok = await pushSafeToSpend(link.url, payload)
     setMsg(ok ? 'Sent. The display will show it within a few seconds.' : 'Could not reach the display feed. Is it running on this computer? Your browser may also have asked to allow local network access: choose Allow.')
@@ -58,7 +62,7 @@ export function DisplayLinkPanel() {
     <StatCard label="Desk display" glow="cyan" tooltip="Optional. Sends only the free-to-spend number to a small display on your own computer.">
       <p className="mt-4 text-xs text-white/55">
         Show what is safe to spend on a small desk display. Only three numbers (free to spend, per day, days to payday) go to a feed
-        on this computer. Nothing is sent to the internet. Off unless you switch it on.
+        on this computer or your home network (other addresses are refused). Nothing goes to the internet. Off unless you switch it on.
       </p>
       <label className="mt-3 flex min-h-11 items-center gap-3 text-sm">
         <input type="checkbox" checked={link.enabled} onChange={(e) => update({ enabled: e.target.checked })} className="h-5 w-5 accent-cyan-400" />

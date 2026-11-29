@@ -26,7 +26,7 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
       expect(keys.visit).toBe('2026-11-20')
       expect(keys.demoState).toBeNull()
       expect(keys.prefixed).toBe(true)
-      await page.getByRole('button', { name: 'Reset', exact: true }).click()
+      await page.getByRole('button', { name: 'Reset demo data', exact: true }).click()
       await expect(banner).toBeVisible()
     })
   })

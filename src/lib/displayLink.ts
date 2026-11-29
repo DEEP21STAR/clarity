@@ -21,8 +21,23 @@ export function buildSafePayload(liveFunds: number, perDay: number, days: number
   return { safe: Math.round(liveFunds * 100) / 100, perDay: Math.round(Math.max(0, perDay) * 100) / 100, days: Math.min(31, Math.max(0, Math.round(days))) }
 }
 
+/** Only addresses on this computer or your home network are allowed, so the numbers can never be sent to the internet. */
+export function isLocalFeedUrl(raw: string): boolean {
+  try {
+    const u = new URL(raw)
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return false
+    const h = u.hostname.replace(/^\[|\]$/g, '').toLowerCase()
+    if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h === '::1') return true
+    const m = h.match(/^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/)
+    if (!m) return false
+    const a = Number(m[1]), b = Number(m[2])
+    return a === 127 || a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31)
+  } catch { return false }
+}
+
 /** Posts the numbers; every failure is swallowed (the display just keeps its last value for up to 20 minutes). */
 export async function pushSafeToSpend(baseUrl: string, p: SafePayload): Promise<boolean> {
+  if (!isLocalFeedUrl(baseUrl)) return false
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 4000)
     const r = await fetch(baseUrl.replace(/\/+$/, '') + '/push/clarity', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p), signal: ctl.signal })

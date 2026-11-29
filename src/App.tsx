@@ -563,7 +563,7 @@ function DemoShell() {
         <div role="region" aria-label="Demo mode" data-testid="demo-banner" className="z-[70] flex items-center justify-between gap-2 border-b border-amber-300/30 bg-amber-300/15 px-3 text-xs text-amber-100 backdrop-blur md:sticky md:top-0 md:justify-center md:gap-4">
           <span className="min-w-0 py-1 leading-tight"><b>Demo</b><span className="hidden sm:inline">: sample data for Alex and Sam. Nothing here is real money and nothing is saved to your own Clarity.</span><span className="sm:hidden"> · sample data, nothing saved</span></span>
           <span className="flex shrink-0 items-center">
-            <button type="button" onClick={reset} className="min-h-11 px-2 font-semibold underline">Reset</button>
+            <button type="button" onClick={reset} aria-label="Reset demo data" className="min-h-11 px-2 font-semibold underline">Reset</button>
             <button type="button" onClick={exit} className="min-h-11 px-2 font-semibold underline">Use my own</button>
           </span>
         </div>
