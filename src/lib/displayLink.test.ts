@@ -32,3 +32,16 @@ describe('buildAppTiles', () => {
     expect(buildAppTiles([], [], [], '2026-11-29')).toEqual([])
   })
 })
+
+describe('buildAppTiles edge cases', () => {
+  it('keeps the amount when the name is long and flags an overdue periodic bill', async () => {
+    const { buildAppTiles } = await import('./displayLink')
+    const long = [{ id: 'a', name: 'Contents insurance premium annual extra', amount: 1234, frequency: 'monthly', dueDay: 30, active: true }]
+    const t = buildAppTiles(long as never, [], [], '2026-11-29')
+    expect(t[0].l2.endsWith('$1234')).toBe(true)
+    expect(t[0].l2.length).toBeLessThanOrEqual(24)
+    const periodic = [{ id: 'p', name: 'Water', pendingBill: { amount: 80, dueDate: '2026-11-27' } }]
+    const o = buildAppTiles([], periodic as never, [], '2026-11-29')
+    expect(o[0]).toMatchObject({ label: 'Bill overdue', value: 'Late', rgb: 'fb7185' })
+  })
+})

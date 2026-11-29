@@ -37,7 +37,7 @@ test('desk display panel: off by default, shows address when on, never pushes fr
   await page.route('**/push/clarity', (r) => { pushes.push(r.request().url()); return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }) })
   await page.route('**/push/app', (r) => { pushes.push(r.request().url()); return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }) })
   await openApp(page, 'tools')
-  const box = page.getByLabel('Show safe-to-spend on my desk display')
+  const box = page.getByLabel('Show my money on my desk display')
   await expect(box).not.toBeChecked()
   await box.check()
   await expect(page.getByLabel('Feed address')).toHaveValue('http://127.0.0.1:8780')

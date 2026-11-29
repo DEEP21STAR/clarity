@@ -1,4 +1,4 @@
-/** "Show safe-to-spend on my desk display": posts three numbers to a feed on THIS computer. Off by default; nothing else leaves the browser. */
+/** "Show my money on my desk display": posts three numbers to a feed on THIS computer. Off by default; nothing else leaves the browser. */
 export interface DisplayLink { enabled: boolean; url: string }
 export const DISPLAY_LINK_KEY = 'clarity-display-link-v1'
 export const DEFAULT_FEED = 'http://127.0.0.1:8780'
@@ -30,13 +30,16 @@ export function buildAppTiles(bills: readonly RecurringBill[], periodic: readonl
   for (const pb of periodic) {
     if (!pb.pendingBill) continue
     const days = daysBetweenIso(todayIso, pb.pendingBill.dueDate)
-    if (Number.isFinite(days) && days >= 0) due.push({ name: pb.name, amount: pb.pendingBill.amount, days })
+    if (Number.isFinite(days)) due.push({ name: pb.name, amount: pb.pendingBill.amount, days })
   }
   due.sort((a, b) => a.days - b.days)
-  const next = due.find((d) => Number.isFinite(d.days) && d.days >= 0)
+  const next = due.find((d) => Number.isFinite(d.days))
   if (next) {
-    const value = next.days === 0 ? 'Today' : next.days === 1 ? 'Tmrw' : `${next.days}d`
-    tiles.push({ id: 'bill', label: 'Next bill', l2: `${next.name} $${Math.round(next.amount)}`.slice(0, 24), value, fill: Math.max(0, Math.min(1, 1 - next.days / 30)), rgb: next.days <= 1 ? 'fb7185' : 'fbbf24' })
+    const overdue = next.days < 0
+    const value = overdue ? 'Late' : next.days === 0 ? 'Today' : next.days === 1 ? 'Tmrw' : `${next.days}d`
+    const amt = ` $${Math.round(next.amount)}`
+    const l2 = (next.name.slice(0, Math.max(3, 24 - amt.length)).trimEnd() + amt).slice(0, 24) // cut the name, never the amount
+    tiles.push({ id: 'bill', label: overdue ? 'Bill overdue' : 'Next bill', l2, value, fill: overdue ? 1 : Math.max(0, Math.min(1, 1 - next.days / 30)), rgb: overdue || next.days <= 1 ? 'fb7185' : 'fbbf24' })
   }
   const open = goals.filter((g) => g.targetAmount > 0 && g.contributedAmount < g.targetAmount)
   const top = [...open].sort((a, b) => b.contributedAmount / b.targetAmount - a.contributedAmount / a.targetAmount)[0]
@@ -70,7 +73,7 @@ export function isLocalFeedUrl(raw: string): boolean {
 
 /** Posts the bill and goal tiles through the feed's app route. Same local-only rule and silent failure as the safe-to-spend push. */
 export async function pushAppTiles(baseUrl: string, tiles: AppTile[]): Promise<boolean> {
-  if (!tiles.length || !isLocalFeedUrl(baseUrl)) return false
+  if (!isLocalFeedUrl(baseUrl)) return false // an empty list is sent on purpose: it clears stale tiles on the display
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 4000)
     const r = await fetch(baseUrl.replace(/\/+$/, '') + '/push/app', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ app: 'clarity', tiles }), signal: ctl.signal })
