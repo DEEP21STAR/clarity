@@ -28,8 +28,8 @@ export function DashboardForecastCard() {
   )
 
   const series = useMemo(
-    () => projectBalanceSeries(startBalance, today, 14, state.bills, state.periodicBills, state.oneOffEntries),
-    [startBalance, today, state.bills, state.periodicBills, state.oneOffEntries]
+    () => projectBalanceSeries(startBalance, today, 14, state.bills, state.periodicBills, state.oneOffEntries, state.incomeAnchor),
+    [startBalance, today, state.bills, state.periodicBills, state.oneOffEntries, state.incomeAnchor]
   )
 
   const chartData = series.map((p) => ({ date: p.date.slice(5), balance: p.balance }))

@@ -16,6 +16,7 @@ import { CreditCardAccountPanel, DeviceRepaymentCard } from './InstallmentPlanTr
 import { PeriodicBillGauge } from './PeriodicBillGauge'
 import { PeriodicBillForm, type PeriodicBillFormValues } from './PeriodicBillForm'
 import { AccountsPanel } from './AccountsPanel'
+import { MoneyWeather } from './MoneyWeather'
 import { SavingsGoalsSection } from './SavingsGoals'
 import { SinkingFundsSection } from './SinkingFunds'
 import { SpendPaceTracker } from './SpendPaceTracker'
@@ -376,6 +377,8 @@ export function UpcomingPayments() {
           </p>
         </StatCard>
       </div>
+
+      <MoneyWeather />
 
       <Suspense fallback={<div aria-hidden="true" className="h-[517px] md:h-[444px] rounded-2xl border border-white/10 bg-white/[0.04]" />}>
         <CashFlowChart />

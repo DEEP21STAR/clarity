@@ -40,7 +40,9 @@ import { NotificationBell } from './components/NotificationBell'
 import { CursorGlow } from './components/CursorGlow'
 import { MobileNavDrawer } from './components/MobileNavDrawer'
 import { MobileHome } from './components/MobileHome'
-import { SetupWizard } from './components/SetupWizard'
+/** Only a first run needs the wizard, so it stays out of the start-up code; the first run fetches it while the splash and welcome are showing. */
+const loadSetupWizard = () => import('./components/SetupWizard').then((m) => ({ default: m.SetupWizard }))
+const SetupWizard = lazy(loadSetupWizard)
 import { Welcome } from './components/Welcome'
 import { WhetuFooter } from './components/WhetuFooter'
 import { computeCurrentHealthScore, calcNetWorth, dueTodayBills } from '@/lib/logic'
@@ -581,7 +583,7 @@ function App() {
   // useStore() or the real 'clarity-dashboard-state-v5' key at all, so there's no path by
   // which testing it could read or overwrite Deep's real household data.
   const isWizardDemo = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('wizard') === 'demo'
-  if (isWizardDemo) return <SetupWizard />
+  if (isWizardDemo) return <Suspense fallback={null}><SetupWizard /></Suspense>
   if (typeof window !== 'undefined' && isDemoUrl(window.location.search)) return <DemoShell />
 
   // 2026-09-23 round 5 — "no introduction of why we're doing this... it's just dumped on
@@ -596,11 +598,12 @@ function App() {
   // as before.
   const [isFirstRun] = useState(() => typeof window !== 'undefined' && window.localStorage.getItem(STORAGE_KEY) === null)
   const [onboardingStage, setOnboardingStage] = useState<'welcome' | 'wizard' | 'done'>(isFirstRun ? 'welcome' : 'done')
+  useEffect(() => { if (isFirstRun) loadSetupWizard().catch(() => { /* it loads when opened instead */ }) }, [isFirstRun])
 
   if (onboardingStage !== 'done') {
     if (!booted) return <BootSequence onDone={() => { setBooted(true); markBooted() }} />
     if (onboardingStage === 'welcome') return <Welcome onContinue={() => setOnboardingStage('wizard')} />
-    return <SetupWizard mode="onboarding" />
+    return <Suspense fallback={null}><SetupWizard mode="onboarding" /></Suspense>
   }
 
   return (

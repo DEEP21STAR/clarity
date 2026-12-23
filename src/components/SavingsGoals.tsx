@@ -3,23 +3,35 @@ import { useState } from 'react'
 import { MoneyField } from '@/components/MoneyField'
 import { StatCard } from './StatCard'
 import { useStore } from '@/lib/store'
-import { formatCurrency, formatShortDate, todayIso } from '@/lib/utils'
+import { formatCurrency, formatLongDate, formatShortDate, todayIso } from '@/lib/utils'
 import type { SavingsGoal } from '@/lib/types'
 import { Plus, Trash2, PiggyBank, X, CircleDot, Rows3, Plane } from 'lucide-react'
 import { useUndoableDelete } from '@/lib/useUndoableDelete'
 import { fireSavingsConfetti } from '@/lib/confetti'
 import { DateField } from './DateField'
+import { GoalJar } from './GoalJar'
+import { GoalWhatIf } from './GoalWhatIf'
+import { SegmentedControl } from './SegmentedControl'
+
+type GoalView = 'jars' | 'classic'
+const VIEW_KEY = 'clarity-goal-view'
+function loadView(): GoalView {
+  try { return localStorage.getItem(VIEW_KEY) === 'classic' ? 'classic' : 'jars' } catch { return 'jars' }
+}
 
 /** Savings goals — target/target-date, a per-period funding amount that deducts from Live Funds Available, and a "log contribution" action that banks it. */
 export function SavingsGoalsSection() {
   const { state, addSavingsGoal, updateSavingsGoal, removeSavingsGoal, logGoalContribution } = useStore()
   const withUndo = useUndoableDelete()
   const [showAdd, setShowAdd] = useState(false)
+  const [view, setView] = useState<GoalView>(loadView)
+  const pickView = (v: GoalView) => { setView(v); try { localStorage.setItem(VIEW_KEY, v) } catch { /* storage blocked: lasts until reload */ } }
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h3 className="text-lg font-semibold text-white/85">Savings Goals</h3>
+        {state.savingsGoals.length > 0 && <div className="ml-auto"><SegmentedControl<GoalView> size="sm" value={view} onChange={pickView} options={[{ value: 'jars', label: 'Jars' }, { value: 'classic', label: 'Classic' }]} /></div>}
         {!showAdd && (
           <button onClick={() => setShowAdd(true)} className="flex items-center gap-1 text-xs text-cyan-300 hover:text-cyan-200">
             <Plus className="w-3 h-3" /> Add goal
@@ -68,6 +80,8 @@ export function SavingsGoalsSection() {
           <GoalCard
             key={goal.id}
             goal={goal}
+            jars={view === 'jars'}
+            onCoin={() => withUndo(`${formatCurrency(goal.fundedThisPeriod)} added to ${goal.name}`, () => { logGoalContribution(goal.id); fireSavingsConfetti() })}
             onUpdate={(patch) => updateSavingsGoal(goal.id, patch)}
             onRemove={() => withUndo(`${goal.name} goal removed`, () => removeSavingsGoal(goal.id))}
             onLogContribution={() => { logGoalContribution(goal.id); fireSavingsConfetti() }}
@@ -78,8 +92,10 @@ export function SavingsGoalsSection() {
   )
 }
 
-function GoalCard({ goal, onUpdate, onRemove, onLogContribution }: {
+function GoalCard({ goal, jars, onCoin, onUpdate, onRemove, onLogContribution }: {
   goal: SavingsGoal
+  jars: boolean
+  onCoin: () => void
   onUpdate: (patch: Partial<SavingsGoal>) => void
   onRemove: () => void
   onLogContribution: () => void
@@ -87,8 +103,36 @@ function GoalCard({ goal, onUpdate, onRemove, onLogContribution }: {
   const progress = goal.targetAmount > 0 ? Math.min(100, (goal.contributedAmount / goal.targetAmount) * 100) : 0
   const [ringView, setRingView] = useState(false)
   const [whatIf, setWhatIf] = useState('')
+  const [tried, setTried] = useState<number | null>(null)
   const RADIUS = 22
   const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+  if (jars) {
+    const left = Math.max(0, goal.targetAmount - goal.contributedAmount)
+    // tilt off: the card must hold still while a coin is being dragged across it
+    return (
+      <StatCard label={goal.name} glow="success" tilt={false}>
+        <button onClick={onRemove} className="absolute top-3 right-3 z-20 text-white/55 hover:text-rose-400" aria-label={`Remove ${goal.name}`}><Trash2 className="w-3.5 h-3.5" /></button>
+        <div className="mt-4 flex items-start gap-4">
+          <GoalJar name={goal.name} saved={goal.contributedAmount} target={goal.targetAmount} coin={goal.fundedThisPeriod} onDrop={onCoin}
+            ghost={tried !== null && goal.targetAmount > 0 ? (goal.contributedAmount + tried * 6) / goal.targetAmount : null} />
+          <div className="min-w-0 flex-1 pt-2">
+            <p className="text-4xl font-bold tabular-nums text-white">{progress.toFixed(0)}%</p>
+            <p className="mt-1 text-sm text-white/80 tabular-nums">{formatCurrency(goal.contributedAmount)} of {formatCurrency(goal.targetAmount)}</p>
+            <p className="mt-1 text-sm text-white/60 tabular-nums">{left > 0 ? `${formatCurrency(left)} to go` : 'Goal reached'}</p>
+            {validIsoDate(goal.targetDate) && goal.targetDate && <p className="mt-1 text-sm text-white/60">By {formatLongDate(goal.targetDate)}</p>}
+            <p className="mt-4 text-sm text-white/60" aria-hidden="true">Coin size</p>
+            <div className="mt-1 flex w-fit items-center gap-1 rounded-lg border border-white/10 bg-black/30 px-3 py-2">
+              <span className="text-white/60">$</span>
+              <MoneyField label={`${goal.name} funded this period`} value={goal.fundedThisPeriod} onChange={(v) => onUpdate({ fundedThisPeriod: v })} className="w-20 bg-transparent outline-none tabular-nums" />
+            </div>
+            <p className="mt-2 text-xs text-white/60">{goal.fundedThisPeriod > 0 ? 'Drag the coin into the jar, or tap it.' : 'Set an amount to get a coin.'}</p>
+          </div>
+        </div>
+        {tried !== null && left > 0 && <p className="mt-3 flex items-center gap-2 text-sm text-white/65"><span aria-hidden="true" className="w-5 border-t-2 border-dashed border-amber-300" />In the jar after 6 fortnights: {formatCurrency(Math.min(goal.targetAmount, goal.contributedAmount + tried * 6))}</p>}
+        <GoalWhatIf goal={validIsoDate(goal.targetDate) ? goal : { ...goal, targetDate: undefined }} onTry={setTried} onUse={(v) => onUpdate({ fundedThisPeriod: v })} />
+      </StatCard>
+    )
+  }
   return (
     <StatCard label={goal.name} glow="success">
       <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
@@ -136,7 +180,7 @@ function GoalCard({ goal, onUpdate, onRemove, onLogContribution }: {
           )}
         </div>
       </div>
-      {goal.targetDate && validIsoDate(goal.targetDate) && <p className="mt-2 text-xs text-white/55">Target date: {formatShortDate(goal.targetDate)}</p>}
+      {goal.targetDate && validIsoDate(goal.targetDate) && <p className="mt-2 text-xs text-white/55">Target date: {formatLongDate(goal.targetDate)}</p>}
       {(() => {
         const pace = goalPace(goal, todayIso())
         const ms = milestone(Math.round(progress))

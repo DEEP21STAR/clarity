@@ -37,7 +37,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const showToast = useCallback((message: string, opts: ToastOptions = {}) => {
     const id = ++idRef.current
     setToasts((ts) => [...ts, { id, message, ...opts }])
-    const duration = opts.durationMs ?? 4000
+    const duration = opts.durationMs ?? (opts.onAction ? 8000 : 4000) // longer when there is something to undo
     setTimeout(() => dismiss(id), duration)
   }, [dismiss])
 
@@ -48,6 +48,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
+            style={{ background: 'rgb(12 17 26 / 0.97)' }}
             className={`glass-panel flex items-center gap-3 rounded-xl border px-4 py-3 text-sm shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)] ${t.exiting ? 'toast-exit' : 'toast-enter'} ${
               t.tone === 'warning' ? 'border-amber-400/40' : t.tone === 'info' ? 'border-cyan-400/30' : 'border-emerald-400/30'
             }`}

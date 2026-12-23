@@ -18,6 +18,7 @@ async function open(page: Page) {
     try {
       if (!sessionStorage.getItem('e2e-seeded')) { localStorage.setItem('clarity-dashboard-state-v5', JSON.stringify(seed)); sessionStorage.setItem('e2e-seeded', '1') }
       sessionStorage.setItem('clarity-pin-unlocked', '1')
+      localStorage.setItem('clarity-goal-view', 'classic') // the weekly pace line lives in the Classic view
       localStorage.setItem('clarity-last-boot', String(Date.now() - 60_000))
     } catch { /* ignore */ }
   }, SEED)
