@@ -448,7 +448,7 @@ export function UpcomingPayments() {
 
       <SinkingFundsSection />
 
-      {/* Installment plan trackers — GEM VISA cards + device repayment, filtered by household view */}
+      {/* Installment plan trackers — Rewards Card cards + device repayment, filtered by household view */}
       <div>
         <h3 className="text-lg font-semibold text-white/85 mb-3">Installment Plans</h3>
         <div className="space-y-4">

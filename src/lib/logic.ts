@@ -297,7 +297,7 @@ export function importTransactionsFromCsv(text: string, mode: 'personal' | 'busi
 // ---------------------------------------------------------------------------
 
 /**
- * Coordinator follow-up, real architectural gap Deep found: GEM VISA card balances (real
+ * Coordinator follow-up, real architectural gap Deep found: Rewards Card card balances (real
  * debt, real APR already tracked per card) lived entirely in the Installment Plan
  * Tracker/Upcoming Payments data model, completely invisible to the Debts tab's Total
  * Debt/avalanche/months-to-debt-free calculator — so that calculator answered "when will I
@@ -322,14 +322,14 @@ export function creditCardsAsDebts(creditCards: CreditCardAccount[]): Debt[] {
       balance: c.balance,
       apr: c.rates.purchase,
       // Real bug found live via the actual avalanche simulation, not assumed: a card whose
-      // `minPayment` is genuinely $0 this billing cycle (e.g. GEM VISA Mimi — real data, "None
+      // `minPayment` is genuinely $0 this billing cycle (e.g. Rewards Card B — real data, "None
       // due" right now) still carries a real balance that keeps accruing real interest every
       // month. avalanchePlan()/avalanchePayoffTimeline() pay each debt's OWN minPayment every
       // month regardless of whether it's the current avalanche target — feeding a literal $0
       // meant this balance was NEVER paid down while some other debt was still being targeted,
       // and once its accrued interest grew large enough to outpace the (possibly zero, if it's
       // never the target) extra-budget contribution, the simulation genuinely diverged —
-      // confirmed live: GEM VISA Mimi's projected interest reached $3.6 QUADRILLION at the
+      // confirmed live: Rewards Card B's projected interest reached $3.6 QUADRILLION at the
       // 1200-month safety cap. Same real fallback this codebase already uses for expired
       // installment plans with no published minimum (see planPayoffWithExtra's baselinePayment)
       // — max($25, 2% of balance) — a genuine, if approximate, real-world minimum-payment floor.
@@ -691,7 +691,7 @@ export function findMatchRanges(text: string, query: string): [number, number][]
 }
 
 // ---------------------------------------------------------------------------
-// Installment plan severity (GEM VISA "My Plans" style tracker)
+// Installment plan severity (Rewards Card "My Plans" style tracker)
 // ---------------------------------------------------------------------------
 
 export type PlanSeverity = 'normal' | 'amber' | 'red'
@@ -823,8 +823,8 @@ export interface MinPaymentCycleStatus {
 }
 
 /**
- * Coordinator follow-up, real gap Deep found: he recorded a real $325 payment against GEM VISA
- * Deep (balance correctly dropped), but the card's "Min Payment $305.33" section didn't
+ * Coordinator follow-up, real gap Deep found: he recorded a real $250 payment against Rewards Card
+ * Deep (balance correctly dropped), but the card's "Min Payment $180.33" section didn't
  * change at all — because nothing was tracking payments against the minimum at all. A minimum
  * payment is a per-billing-cycle requirement (satisfied once enough has been paid against it
  * THIS cycle), not a running balance to literally subtract from — so this is deliberately NOT
@@ -1354,10 +1354,10 @@ export interface PlanPayoffResult {
  * months = ceil(remaining ÷ (requiredMonthly + extra)). No interest.
  *
  * Expired plans (charging the card's real Expired Plan Rate): simulated
- * month-by-month compounding. Latitude doesn't expose a per-plan minimum
+ * month-by-month compounding. the card provider doesn't expose a per-plan minimum
  * payment once a plan has expired (only a card-level minimum), so a baseline
  * payment of max($25, 2% of remaining balance) is assumed here — a standard,
- * conservative minimum-payment convention, not a number Latitude gave us;
+ * conservative minimum-payment convention, not a number the card provider gave us;
  * documented as an assumption for Deep to sanity-check against his real
  * statement if he uses this slider on an expired plan.
  */

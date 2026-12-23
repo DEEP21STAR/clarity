@@ -6,7 +6,7 @@ const URL = 'http://localhost:4173';
 const consoleErrors = [];
 
 async function unlockPin(page) {
-  // PIN gate: 4-digit numpad, PIN=6304
+  // PIN gate: 4-digit numpad, PIN=the PIN
   for (const d of ['6', '3', '0', '4']) {
     await page.click(`button:has-text("${d}")`, { timeout: 3000 }).catch(() => {});
   }

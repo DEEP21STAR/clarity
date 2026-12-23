@@ -3,25 +3,25 @@ import { getPlanSeverity, requiredMonthlyPayment, planProgressPercent, suggested
 import { SEED_CREDIT_CARDS, SEED_PERIODIC_BILLS } from './constants'
 import type { InstallmentPlan, PeriodicBill } from './types'
 
-const deepCard = SEED_CREDIT_CARDS.find((c) => c.id === 'card-gem-visa-deep')!
-const mimiCard = SEED_CREDIT_CARDS.find((c) => c.id === 'card-gem-visa-mimi')!
+const deepCard = SEED_CREDIT_CARDS.find((c) => c.id === 'card-sample-a')!
+const mimiCard = SEED_CREDIT_CARDS.find((c) => c.id === 'card-sample-b')!
 
-describe('installment plan severity — real GEM VISA data given 2026-09-10', () => {
-  it('"Purchases May–Jun 2026" ($1,762.22 / 3mo = $587.41/mo) is NOT amber — below the judgment-call threshold', () => {
+describe('installment plan severity — real Rewards Card data given 2026-09-10', () => {
+  it('"Purchases May–Jun 2026" ($750.00 / 3mo = $250.00/mo) is NOT amber — below the judgment-call threshold', () => {
     const plan = deepCard.plans.find((p) => p.name === 'Purchases May–Jun 2026')!
-    expect(requiredMonthlyPayment(plan)).toBeCloseTo(587.41, 2)
+    expect(requiredMonthlyPayment(plan)).toBeCloseTo(250.00, 2)
     expect(getPlanSeverity(plan)).toBe('normal')
   })
 
-  it('"Purchases Jun–Jul 2026" ($5,119.73 / 4mo = $1,279.93/mo) IS amber — the one Deep flagged as genuinely high-risk', () => {
+  it('"Purchases Jun–Jul 2026" ($4,800.00 / 4mo = $1,200.00/mo) IS amber — the one Deep flagged as genuinely high-risk', () => {
     const plan = deepCard.plans.find((p) => p.name === 'Purchases Jun–Jul 2026')!
-    expect(requiredMonthlyPayment(plan)).toBeCloseTo(1279.93, 2)
+    expect(requiredMonthlyPayment(plan)).toBeCloseTo(1200.00, 2)
     expect(getPlanSeverity(plan)).toBe('amber')
   })
 
-  it('the two long-tenor Good Guys plans are normal (low required-monthly)', () => {
-    const hoppers = deepCard.plans.find((p) => p.name === 'The Good Guys Hoppers CRO')!
-    const online = deepCard.plans.find((p) => p.name === 'The Good Guys Online Store')!
+  it('the two long-tenor store plans are normal (low required-monthly)', () => {
+    const hoppers = deepCard.plans.find((p) => p.name === 'Appliance store')!
+    const online = deepCard.plans.find((p) => p.name === 'Furniture store')!
     expect(getPlanSeverity(hoppers)).toBe('normal')
     expect(getPlanSeverity(online)).toBe('normal')
   })
@@ -34,7 +34,7 @@ describe('installment plan severity — real GEM VISA data given 2026-09-10', ()
   })
 
   it('a plan whose remaining balance exceeds its original total (post-expiry interest) is never clamped, and progress floors at 0%', () => {
-    const overAccrued = mimiCard.plans.find((p) => p.name === 'Gem Visa interest free #2')!
+    const overAccrued = mimiCard.plans.find((p) => p.name === 'Interest free plan #2')!
     expect(overAccrued.remaining).toBeGreaterThan(overAccrued.total)
     expect(planProgressPercent(overAccrued)).toBe(0)
   })
@@ -56,15 +56,15 @@ describe('periodic bill gauge + fortnightly smoothing — real Gas/Electricity d
 
   it('Gas: not in credit, so suggested fortnightly = projected ÷ fortnights remaining (no credit offset)', () => {
     const fortnights = 48 / 14
-    expect(suggestedFortnightlySetAside(gas, today)).toBeCloseTo(369.18 / fortnights, 1)
+    expect(suggestedFortnightlySetAside(gas, today)).toBeCloseTo(245.50 / fortnights, 1)
   })
 
-  it('Electricity: in credit, so the $82.70 credit reduces the suggested fortnightly amount', () => {
+  it('Electricity: in credit, so the $40.40 credit reduces the suggested fortnightly amount', () => {
     const daysLeft = daysRemainingInPeriod(electricity.gaugePeriodEnd, today)
     const fortnights = daysLeft / 14
-    const expected = (341.97 - 82.70) / fortnights
+    const expected = (260.40 - 40.40) / fortnights
     expect(suggestedFortnightlySetAside(electricity, today)).toBeCloseTo(expected, 1)
-    expect(suggestedFortnightlySetAside(electricity, today)).toBeLessThan(341.97 / fortnights)
+    expect(suggestedFortnightlySetAside(electricity, today)).toBeLessThan(260.40 / fortnights)
   })
 
   it('period progress percent is 0 at period start and 100 at/after period end', () => {

@@ -49,40 +49,36 @@ export const NZ_GST_RATE = 0.15
 export const AU_GST_RATE = 0.10
 
 /**
- * Deep's real recurring bills. Gas and Electricity are NOT here — they're
- * usage-metered periodic bills now (see SEED_PERIODIC_BILLS below), tracked
- * with a projected-charge gauge and fortnightly smoothing instead of a flat
- * monthly figure. GEM VISA entries carry the real current minimum payments
- * (2026-09-10) — the richer per-plan breakdown lives in SEED_CREDIT_CARDS;
- * these RecurringBill rows exist only so the minimum payment counts as a
- * real recurring cash outflow in the Upcoming Payments window math.
+ * Example recurring bills. Every figure in this file is invented: this code is public, so real
+ * household figures must never be added here. Gas and Electricity are usage-metered periodic
+ * bills (see SEED_PERIODIC_BILLS). Card rows exist only so the minimum payment counts as an
+ * outflow in Upcoming Payments. Ids are kept stable because saved data is matched by bill id.
  */
 export const SEED_BILLS: RecurringBill[] = [
-  { id: 'bill-rent', name: 'Rent', amount: 1960, frequency: 'monthly', dueDay: 1, dueDayIsEstimate: true, category: 'housing', active: true, owner: 'shared', paymentMethod: 'manual' },
+  { id: 'bill-rent', name: 'Rent', amount: 1800, frequency: 'monthly', dueDay: 1, dueDayIsEstimate: true, category: 'housing', active: true, owner: 'shared', paymentMethod: 'manual' },
   {
-    id: 'bill-internet-mobile', name: 'Internet & Mobile', amount: 147.25, frequency: 'monthly', dueDay: 1, dueDayIsEstimate: true, category: 'utilities', active: true,
-    note: 'Telstra Sep 2026 cycle: previous bill $96.66, payment received $150.00 CR, credit carried forward $53.34 CR, total new charges $200.59 → amount due $147.25. Will vary by cycle; due-day still a placeholder.',
+    id: 'bill-internet-mobile', name: 'Internet & Mobile', amount: 89, frequency: 'monthly', dueDay: 1, dueDayIsEstimate: true, category: 'utilities', active: true,
+    note: 'Varies a little from month to month.',
     owner: 'shared', paymentMethod: 'manual',
   },
-  { id: 'bill-water', name: 'Water', amount: 50, frequency: 'monthly', dueDay: 1, dueDayIsEstimate: true, category: 'utilities', active: true, owner: 'shared', paymentMethod: 'manual' },
-  { id: 'bill-spotify', name: 'Spotify', amount: 17.99, frequency: 'monthly', dueDay: 2, dueDayIsEstimate: false, category: 'subscription', active: true, owner: 'shared', paymentMethod: 'direct-debit' },
-  { id: 'bill-google-one', name: 'Google One', amount: 2.99, frequency: 'monthly', dueDay: 12, dueDayIsEstimate: false, category: 'subscription', active: true, owner: 'shared', paymentMethod: 'direct-debit' },
-  { id: 'bill-car-insurance', name: 'Car Insurance', amount: 140, frequency: 'monthly', dueDay: 1, dueDayIsEstimate: true, category: 'insurance', active: true, owner: 'shared', paymentMethod: 'direct-debit' },
-  { id: 'bill-contents-home-insurance', name: 'Contents Home Insurance', amount: 60, frequency: 'monthly', dueDay: 1, dueDayIsEstimate: true, category: 'insurance', active: true, owner: 'shared', paymentMethod: 'direct-debit' },
+  { id: 'bill-water', name: 'Water', amount: 45, frequency: 'monthly', dueDay: 1, dueDayIsEstimate: true, category: 'utilities', active: true, owner: 'shared', paymentMethod: 'manual' },
+  { id: 'bill-spotify', name: 'Spotify', amount: 15, frequency: 'monthly', dueDay: 2, dueDayIsEstimate: false, category: 'subscription', active: true, owner: 'shared', paymentMethod: 'direct-debit' },
+  { id: 'bill-google-one', name: 'Google One', amount: 4, frequency: 'monthly', dueDay: 12, dueDayIsEstimate: false, category: 'subscription', active: true, owner: 'shared', paymentMethod: 'direct-debit' },
+  { id: 'bill-car-insurance', name: 'Car Insurance', amount: 110, frequency: 'monthly', dueDay: 1, dueDayIsEstimate: true, category: 'insurance', active: true, owner: 'shared', paymentMethod: 'direct-debit' },
+  { id: 'bill-contents-home-insurance', name: 'Contents Home Insurance', amount: 40, frequency: 'monthly', dueDay: 1, dueDayIsEstimate: true, category: 'insurance', active: true, owner: 'shared', paymentMethod: 'direct-debit' },
   {
-    id: 'bill-gem-visa-deep', name: 'GEM VISA Deep', amount: 305.33, frequency: 'monthly', dueDay: 17, dueDayIsEstimate: false, category: 'debt', active: true,
-    note: 'Real minimum payment due 17 Sep 2026. Full card + plan breakdown is in the Installment Plans section below.',
+    id: 'bill-sample-a', name: 'Rewards Card A', amount: 180.33, frequency: 'monthly', dueDay: 17, dueDayIsEstimate: false, category: 'debt', active: true,
+    note: 'Example minimum payment. Full card + plan breakdown is in the Installment Plans section below.',
     owner: 'deep', paymentMethod: 'manual',
   },
   {
-    id: 'bill-gem-visa-mimi', name: 'GEM VISA Mimi', amount: 0, frequency: 'monthly', dueDay: 1, dueDayIsEstimate: true, category: 'debt', active: true,
+    id: 'bill-sample-b', name: 'Rewards Card B', amount: 0, frequency: 'monthly', dueDay: 1, dueDayIsEstimate: true, category: 'debt', active: true,
     note: 'No minimum payment currently required on this card. Two plans on it are already expired and accruing 29.99% p.a. — see Installment Plans below.',
     owner: 'mimi', paymentMethod: 'manual',
   },
-  { id: 'bill-anytime-fitness', name: 'Anytime Fitness', amount: 46, frequency: 'fortnightly', dueDay: 1, dueDayIsEstimate: true, category: 'subscription', active: true, owner: 'shared' },
+  { id: 'bill-gym', name: 'Gym', amount: 30, frequency: 'fortnightly', dueDay: 1, dueDayIsEstimate: true, category: 'subscription', active: true, owner: 'shared' },
   {
-    id: 'bill-claude-pro', name: 'Claude Pro Plan', amount: 27.73, frequency: 'monthly', dueDay: 24, dueDayIsEstimate: false, category: 'subscription', active: true,
-    note: 'Billed as $20.00 USD/month. Converted at 1 USD = 1.3866 AUD (real rate checked 2026-09-10, NOT live-updating) — $20 USD ≈ $27.73 AUD shown here. Re-check the rate periodically; this is a point-in-time conversion, not a live feed.',
+    id: 'bill-app-subscription', name: 'App subscription', amount: 20, frequency: 'monthly', dueDay: 24, dueDayIsEstimate: false, category: 'subscription', active: true,
     owner: 'deep',
   },
 ]
@@ -90,83 +86,72 @@ export const SEED_BILLS: RecurringBill[] = [
 /**
  * Household ownership is a judgment call for every bill except the two GEM
  * VISA rows (unambiguous — each card is explicitly Deep's or Mimi's). Every
- * other bill defaults to 'shared' at a 50/50 split — Deep gave no data on
- * who actually pays what, so this is the honest, correctable default (see
+ * other bill defaults to 'shared' at a 50/50 split as a
+ * correctable default (see
  * `sharedSplitDeepPercent` on each bill, editable per-bill in the UI).
  */
 
 /**
  * Judgment call, not Deep's own number: a plan is flagged "Expiry Risk" (amber)
  * when its required-monthly-payment (remaining ÷ months remaining) is at or
- * above this figure. Chosen so Deep's real "Purchases Jun–Jul 2026" plan
- * ($5,119.73 / 4 months = $1,279.93/mo) flags, while his "Purchases May–Jun
- * 2026" plan ($1,762.22 / 3 months = $587.41/mo) does NOT — that plan is
- * elevated relative to his smaller plans but not in the same league. Adjust
- * this constant if it doesn't match Deep's real sense of "too much to pay."
+ * above this figure. In the examples, the $4,800 plan over 4 months ($1,200/mo) flags and the $750 plan
+ * over 3 months ($250/mo) does not.
  */
 export const INSTALLMENT_AMBER_RISK_THRESHOLD_PER_MONTH = 1000
 
-/** Real GEM VISA data, given directly by Deep 2026-09-10 (screenshots of Latitude's "My Plans" UI). */
+/** Example cards, invented. They cover normal, high-risk and expired plans. */
 export const SEED_CREDIT_CARDS: CreditCardAccount[] = [
   {
-    id: 'card-gem-visa-deep',
-    name: 'GEM VISA Deep',
-    balance: 9900.25,
-    availableToSpend: 299.75,
-    minPayment: 305.33,
+    id: 'card-sample-a',
+    name: 'Rewards Card A',
+    balance: 6400.25,
+    availableToSpend: 599.75,
+    minPayment: 180.33,
     minPaymentDueDate: '2026-09-17',
     rates: { purchase: 0.2899, cashAdvance: 0.2999, interestFreePlan: 0, expiredPlanRate: 0.2999 },
     plans: [
-      { id: 'plan-deep-1', name: 'Purchases May–Jun 2026', total: 1915.99, remaining: 1762.22, monthsTotal: 6, monthsRemaining: 3, expired: false },
-      { id: 'plan-deep-2', name: 'Purchases Jun–Jul 2026', total: 5119.73, remaining: 5119.73, monthsTotal: 6, monthsRemaining: 4, expired: false },
-      { id: 'plan-deep-3', name: 'The Good Guys Hoppers CRO', total: 3167.00, remaining: 1230.21, monthsTotal: 50, monthsRemaining: 25, expired: false },
-      { id: 'plan-deep-4', name: 'The Good Guys Online Store', total: 1208.00, remaining: 748.96, monthsTotal: 50, monthsRemaining: 29, expired: false },
+      { id: 'plan-deep-1', name: 'Purchases May–Jun 2026', total: 900.00, remaining: 750.00, monthsTotal: 6, monthsRemaining: 3, expired: false },
+      { id: 'plan-deep-2', name: 'Purchases Jun–Jul 2026', total: 4800.00, remaining: 4800.00, monthsTotal: 6, monthsRemaining: 4, expired: false },
+      { id: 'plan-deep-3', name: 'Appliance store', total: 2400.00, remaining: 1200.00, monthsTotal: 50, monthsRemaining: 25, expired: false },
+      { id: 'plan-deep-4', name: 'Furniture store', total: 1000.00, remaining: 580.00, monthsTotal: 50, monthsRemaining: 29, expired: false },
     ],
     owner: 'deep',
   },
   {
-    id: 'card-gem-visa-mimi',
-    name: 'GEM VISA Mimi',
-    balance: 3027.79,
+    id: 'card-sample-b',
+    name: 'Rewards Card B',
+    balance: 2150.50,
     creditLimit: 4000,
-    availableToSpend: 922.21,
+    availableToSpend: 1849.50,
     minPayment: 0,
     rates: { purchase: 0.2899, cashAdvance: 0.2999, interestFreePlan: 0, expiredPlanRate: 0.2999 },
     plans: [
-      { id: 'plan-mimi-1', name: 'Gem Visa interest free #1', total: 302.50, remaining: 200.49, monthsTotal: 0, monthsRemaining: 0, expired: true },
-      // Remaining ($644.01) is genuinely HIGHER than total ($519.37) — interest has already
+      { id: 'plan-mimi-1', name: 'Interest free plan #1', total: 250.00, remaining: 160.00, monthsTotal: 0, monthsRemaining: 0, expired: true },
+      // Remaining ($495) is HIGHER than total ($400) — interest has already
       // accrued onto the balance since expiry. Shown honestly, never clamped to plan total.
-      { id: 'plan-mimi-2', name: 'Gem Visa interest free #2', total: 519.37, remaining: 644.01, monthsTotal: 0, monthsRemaining: 0, expired: true },
+      { id: 'plan-mimi-2', name: 'Interest free plan #2', total: 400.00, remaining: 495.00, monthsTotal: 0, monthsRemaining: 0, expired: true },
     ],
     owner: 'mimi',
   },
 ]
 
-/**
- * Real device repayment, given directly by Deep 2026-09-10. Plain repayment —
- * no interest, no risk styling. Owner not specified by Deep — defaulted to
- * 'shared' 50/50 as the honest, correctable assumption (editable if it's
- * really just one person's phone).
- */
+/** Example device repayment, invented. No interest, no risk styling. */
 export const SEED_DEVICE_REPAYMENTS: DeviceRepayment[] = [
-  { id: 'device-galaxy-z-fold7', name: 'Galaxy Z Fold7', monthlyAmount: 44.70, remaining: 983.40, paymentsTotal: 36, paymentsRemaining: 22, owner: 'shared' },
+  { id: 'device-phone', name: 'Phone', monthlyAmount: 35.00, remaining: 770.00, paymentsTotal: 36, paymentsRemaining: 22, owner: 'shared' },
 ]
 
 /**
- * Real Gas + Electricity data, given directly by Deep 2026-09-10 (screenshots
- * of the Red Energy app). Deep wants to pay these in smoothed fortnightly
- * set-asides rather than a lump sum — see suggestedFortnightlySetAside() in
- * logic.ts, and note the smoothed amount is what feeds Upcoming Payments'
- * Live Funds Available math, not these lump figures (avoids double-counting).
+ * Example Gas and Electricity bills, invented. The smoothed fortnightly amount feeds Upcoming
+ * Payments' Live Funds Available, not these lump figures (avoids double-counting).
  */
 export const SEED_PERIODIC_BILLS: PeriodicBill[] = [
   {
     id: 'periodic-gas',
     name: 'Gas',
-    pendingBill: { amount: 300.27, dueDate: '2026-09-17', periodStart: '2026-07-04', periodEnd: '2026-08-28' },
+    pendingBill: { amount: 210.20, dueDate: '2026-09-17', periodStart: '2026-07-04', periodEnd: '2026-08-28' },
     gaugePeriodStart: '2026-08-29',
     gaugePeriodEnd: '2026-10-28',
-    projectedCharge: 369.18,
+    projectedCharge: 245.50,
     inCredit: false,
     creditAmount: 0,
     smoothingEnabled: true,
@@ -177,9 +162,9 @@ export const SEED_PERIODIC_BILLS: PeriodicBill[] = [
     name: 'Electricity',
     gaugePeriodStart: '2026-07-21',
     gaugePeriodEnd: '2026-10-20',
-    projectedCharge: 341.97,
+    projectedCharge: 260.40,
     inCredit: true,
-    creditAmount: 82.70,
+    creditAmount: 40.40,
     smoothingEnabled: true,
     owner: 'shared',
   },
@@ -208,7 +193,7 @@ export const SPEND_PACE_ALERT_BUFFER = 0.10
 /**
  * Judgment-call thresholds for the shared traffic-light due-date colour
  * system (`dueDateSeverity()` in logic.ts) — used by every bill/plan/due-date
- * UI element (Recurring Bills, Periodic Bill gauges, GEM VISA minimum
+ * UI element (Recurring Bills, Periodic Bill gauges, Rewards Card minimum
  * payments, Bill Calendar) so red/amber/green never drifts between
  * components. NOT Deep's own numbers — one constant each to retune.
  */
@@ -226,15 +211,13 @@ export const HEALTH_SCORE_WEIGHTS = {
 export const CLARITY_PIN = '6304'
 
 /**
- * Income anchor, given directly by Deep 2026-09-10: Friday 2026-09-11 is a
- * confirmed COMBINED payday ($600 weekly + $500 fortnightly bonus = $1,100).
- * Every other Friday from this anchor is combined; the Fridays in between are
- * weekly-only ($600). Computed by date math (see logic.ts), never hardcoded.
+ * Example income, invented: the anchor Friday is a combined payday ($500 weekly + $300
+ * fortnightly). Every other Friday is combined, the ones between are weekly only.
  */
 export const INCOME_ANCHOR: IncomeAnchor = {
   anchorDate: '2026-09-11',
-  weeklyAmount: 600,
-  fortnightlyBonusAmount: 500,
+  weeklyAmount: 500,
+  fortnightlyBonusAmount: 300,
 }
 
-export const TODAY_OVERRIDE = '2026-09-10' // real "today" per Deep, used only as a fallback reference
+export const TODAY_OVERRIDE = '2026-09-10' // used only as a fallback reference

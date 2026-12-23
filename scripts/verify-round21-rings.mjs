@@ -17,13 +17,13 @@ const OUT = '/tmp/claude-1000/-home-deep/9d98deb9-2c4e-4425-b219-a1a8c0645978/sc
   // Default active tab is already "upcoming" — no click needed.
   await page.waitForTimeout(1000);
   await page.evaluate(() => {
-    const el = Array.from(document.querySelectorAll('span')).find((s) => s.textContent === 'GEM VISA Deep');
+    const el = Array.from(document.querySelectorAll('span')).find((s) => s.textContent === 'Rewards Card A');
     el?.scrollIntoView({ block: 'center' });
   });
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${OUT}/rings-before.png`, timeout: 60000 });
 
-  // Measure the GEM VISA Deep min-payment ring's dashoffset BEFORE any payment.
+  // Measure the Rewards Card A min-payment ring's dashoffset BEFORE any payment.
   const ringBefore = await page.evaluate(() => {
     const cards = Array.from(document.querySelectorAll('svg'));
     // Grab the min-payment ring specifically: it's the small 44px one inside the "Min Payment" cell.
@@ -33,12 +33,12 @@ const OUT = '/tmp/claude-1000/-home-deep/9d98deb9-2c4e-4425-b219-a1a8c0645978/sc
   });
   console.log('Min-payment ring dashoffset BEFORE payment:', ringBefore);
 
-  // Record a real $325 payment against GEM VISA Deep (Deep's real case) — first "Record a payment" button under GEM VISA Deep.
-  const gemDeepCard = page.locator('text=GEM VISA Deep').first().locator('xpath=ancestor::div[contains(@class,"rounded-2xl")][1]');
+  // Record a real $250 payment against Rewards Card A (Deep's real case) — first "Record a payment" button under Rewards Card A.
+  const gemDeepCard = page.locator('text=Rewards Card A').first().locator('xpath=ancestor::div[contains(@class,"rounded-2xl")][1]');
   await gemDeepCard.locator('button:has-text("Record a payment")').first().click({ force: true });
   await page.waitForTimeout(300);
   const amountInput = gemDeepCard.locator('input[type="number"]').first();
-  await amountInput.fill('325');
+  await amountInput.fill('250');
   await gemDeepCard.locator('button:has-text("Record")').first().click({ force: true });
   await page.waitForTimeout(150); // mid-animation — GSAP rings run 0.9-1.1s
   await page.screenshot({ path: `${OUT}/rings-mid-animation.png`, timeout: 60000 });

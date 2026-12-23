@@ -3,7 +3,7 @@ import { emergencyFundRunwayDate, findLikelyDuplicateBills, runDataHealthCheck, 
 import type { RecurringBill, CreditCardAccount, Account, PaymentRecord } from './types'
 
 function paymentRecord(overrides: Partial<PaymentRecord> & { id: string; targetId: string; amount: number; date: string }): PaymentRecord {
-  return { targetType: 'creditCard', targetLabel: 'GEM VISA Deep', recordedAt: `${overrides.date}T12:00:00.000Z`, ...overrides }
+  return { targetType: 'creditCard', targetLabel: 'Rewards Card A', recordedAt: `${overrides.date}T12:00:00.000Z`, ...overrides }
 }
 
 const RATES = { purchase: 0.2, cashAdvance: 0.22, interestFreePlan: 0, expiredPlanRate: 0.25 }
@@ -100,7 +100,7 @@ describe('runDataHealthCheck', () => {
   it('returns no findings for a clean, consistent state', () => {
     const findings = runDataHealthCheck({
       bills: [bill({ id: 'a', name: 'Power', amount: 150 })],
-      creditCards: [card({ id: 'c1', name: 'GEM VISA', balance: 500, creditLimit: 2000 })],
+      creditCards: [card({ id: 'c1', name: 'Rewards Card', balance: 500, creditLimit: 2000 })],
       accounts: [account({ id: 'hsbc', name: 'HSBC', value: 1200 }), account({ id: 'overdraft', name: 'Overdraft', value: -300 })],
     })
     expect(findings).toHaveLength(0)
@@ -127,16 +127,16 @@ describe('runDataHealthCheck', () => {
   it('flags a credit card balance that exceeds its own stated limit', () => {
     const findings = runDataHealthCheck({
       bills: [],
-      creditCards: [card({ id: 'c1', name: 'GEM VISA', balance: 2500, creditLimit: 2000 })],
+      creditCards: [card({ id: 'c1', name: 'Rewards Card', balance: 2500, creditLimit: 2000 })],
       accounts: [],
     })
-    expect(findings).toEqual([{ id: 'overlimit-c1', severity: 'warning', message: "GEM VISA's balance ($2500.00) exceeds its stated credit limit ($2000.00) — check for a typo in either figure." }])
+    expect(findings).toEqual([{ id: 'overlimit-c1', severity: 'warning', message: "Rewards Card's balance ($2500.00) exceeds its stated credit limit ($2000.00) — check for a typo in either figure." }])
   })
 
   it('does not flag a credit card with no stated credit limit', () => {
     const findings = runDataHealthCheck({
       bills: [],
-      creditCards: [card({ id: 'c1', name: 'GEM VISA', balance: 2500 })],
+      creditCards: [card({ id: 'c1', name: 'Rewards Card', balance: 2500 })],
       accounts: [],
     })
     expect(findings).toHaveLength(0)
@@ -161,14 +161,14 @@ describe('runDataHealthCheck', () => {
   })
 })
 
-const GEM_VISA_RATES = { purchase: 0.2899, cashAdvance: 0.2999, interestFreePlan: 0, expiredPlanRate: 0.2999 }
+const CARD_RATES = { purchase: 0.2899, cashAdvance: 0.2999, interestFreePlan: 0, expiredPlanRate: 0.2999 }
 
 describe('creditCardsAsDebts', () => {
-  it("maps a card's real balance and purchase APR into a Debt-shaped entry (Deep's real GEM VISA Deep numbers)", () => {
+  it("maps a card's real balance and purchase APR into a Debt-shaped entry (Deep's real Rewards Card A numbers)", () => {
     const debts = creditCardsAsDebts([
-      card({ id: 'card-gem-visa-deep', name: 'GEM VISA Deep', balance: 9575.25, minPayment: 305.33, rates: GEM_VISA_RATES }),
+      card({ id: 'card-sample-a', name: 'Rewards Card A', balance: 6150.25, minPayment: 180.33, rates: CARD_RATES }),
     ])
-    expect(debts).toEqual([{ id: 'card-debt-card-gem-visa-deep', name: 'GEM VISA Deep', balance: 9575.25, apr: 0.2899, minPayment: 305.33 }])
+    expect(debts).toEqual([{ id: 'card-debt-card-sample-a', name: 'Rewards Card A', balance: 6150.25, apr: 0.2899, minPayment: 180.33 }])
   })
 
   it('excludes a card with a zero or negative balance (nothing owed = not a debt)', () => {
@@ -177,32 +177,32 @@ describe('creditCardsAsDebts', () => {
 
   it("real bug found via the live avalanche simulation: a card with a genuine $0 minPayment (Mimi's real case — 'None due' this cycle) still gets a real fallback minimum, not a literal $0 that would let its balance compound unpaid forever", () => {
     const debts = creditCardsAsDebts([
-      card({ id: 'card-gem-visa-mimi', name: 'GEM VISA Mimi', balance: 3027.79, minPayment: 0, rates: GEM_VISA_RATES }),
+      card({ id: 'card-sample-b', name: 'Rewards Card B', balance: 2150.50, minPayment: 0, rates: CARD_RATES }),
     ])
-    // max(25, 3027.79 * 0.02) = max(25, 60.5558) = 60.56 — same baseline-minimum convention
+    // max(25, 2150.50 * 0.02) = max(25, 43.01) = 43.01 — same baseline-minimum convention
     // planPayoffWithExtra() already uses for expired plans with no published minimum.
-    expect(debts[0].minPayment).toBe(60.56)
+    expect(debts[0].minPayment).toBe(43.01)
   })
 
   it('maps multiple cards independently, preserving each real balance/APR', () => {
     const debts = creditCardsAsDebts([
-      card({ id: 'card-gem-visa-deep', name: 'GEM VISA Deep', balance: 9575.25, minPayment: 305.33, rates: GEM_VISA_RATES }),
-      card({ id: 'card-gem-visa-mimi', name: 'GEM VISA Mimi', balance: 3027.79, minPayment: 0, rates: GEM_VISA_RATES }),
+      card({ id: 'card-sample-a', name: 'Rewards Card A', balance: 6150.25, minPayment: 180.33, rates: CARD_RATES }),
+      card({ id: 'card-sample-b', name: 'Rewards Card B', balance: 2150.50, minPayment: 0, rates: CARD_RATES }),
     ])
     expect(debts).toHaveLength(2)
-    expect(debts.reduce((s, d) => s + d.balance, 0)).toBe(9575.25 + 3027.79)
+    expect(debts.reduce((s, d) => s + d.balance, 0)).toBe(6150.25 + 2150.50)
   })
 })
 
 describe('minPaymentCycleStatus', () => {
-  const CARD = { id: 'card-gem-visa-deep', minPayment: 305.33, minPaymentDueDate: '2026-09-17' }
+  const CARD = { id: 'card-sample-a', minPayment: 180.33, minPaymentDueDate: '2026-09-17' }
   // oneMonthBefore('2026-09-17') = '2026-08-17' (real calendar month subtraction, not -30 days)
 
-  it("Deep's real case — $325 paid against a $305.33 minimum already exceeds it: shows as satisfied", () => {
-    const records = [paymentRecord({ id: 'p1', targetId: CARD.id, amount: 325, date: '2026-09-05' })]
+  it("Deep's real case — $250 paid against a $180.33 minimum already exceeds it: shows as satisfied", () => {
+    const records = [paymentRecord({ id: 'p1', targetId: CARD.id, amount: 250, date: '2026-09-05' })]
     const status = minPaymentCycleStatus(CARD, records, '2026-09-11')
     expect(status.met).toBe(true)
-    expect(status.cycleToDatePayments).toBe(325)
+    expect(status.cycleToDatePayments).toBe(250)
     expect(status.remaining).toBe(0)
   })
 
@@ -211,14 +211,14 @@ describe('minPaymentCycleStatus', () => {
     const status = minPaymentCycleStatus(CARD, records, '2026-09-11')
     expect(status.met).toBe(false)
     expect(status.cycleToDatePayments).toBe(150)
-    expect(status.remaining).toBe(155.33) // 305.33 - 150, exact
+    expect(status.remaining).toBe(30.33) // 180.33 - 150, exact
   })
 
   it('no payments recorded this cycle: remaining equals the full minimum, not satisfied', () => {
     const status = minPaymentCycleStatus(CARD, [], '2026-09-11')
     expect(status.met).toBe(false)
     expect(status.cycleToDatePayments).toBe(0)
-    expect(status.remaining).toBe(305.33)
+    expect(status.remaining).toBe(180.33)
   })
 
   it('excludes a payment made in the PREVIOUS cycle (before the cycle start), even against the same card', () => {
@@ -229,25 +229,25 @@ describe('minPaymentCycleStatus', () => {
   })
 
   it('excludes payments against a different card', () => {
-    const records = [paymentRecord({ id: 'other', targetId: 'card-gem-visa-mimi', amount: 500, date: '2026-09-05' })]
+    const records = [paymentRecord({ id: 'other', targetId: 'card-sample-b', amount: 500, date: '2026-09-05' })]
     const status = minPaymentCycleStatus(CARD, records, '2026-09-11')
     expect(status.cycleToDatePayments).toBe(0)
   })
 
   it('sums multiple real payments within the same cycle toward the minimum', () => {
     const records = [
-      paymentRecord({ id: 'p1', targetId: CARD.id, amount: 100, date: '2026-08-20' }),
-      paymentRecord({ id: 'p2', targetId: CARD.id, amount: 100, date: '2026-09-01' }),
-      paymentRecord({ id: 'p3', targetId: CARD.id, amount: 105.33, date: '2026-09-10' }),
+      paymentRecord({ id: 'p1', targetId: CARD.id, amount: 80, date: '2026-08-20' }),
+      paymentRecord({ id: 'p2', targetId: CARD.id, amount: 60, date: '2026-09-01' }),
+      paymentRecord({ id: 'p3', targetId: CARD.id, amount: 40.33, date: '2026-09-10' }),
     ]
     const status = minPaymentCycleStatus(CARD, records, '2026-09-11')
-    expect(status.cycleToDatePayments).toBe(305.33)
+    expect(status.cycleToDatePayments).toBe(180.33)
     expect(status.met).toBe(true)
     expect(status.remaining).toBe(0)
   })
 
   it('a card with no real minimum payment due is trivially always satisfied', () => {
-    const status = minPaymentCycleStatus({ id: 'card-gem-visa-mimi', minPayment: 0, minPaymentDueDate: undefined }, [], '2026-09-11')
+    const status = minPaymentCycleStatus({ id: 'card-sample-b', minPayment: 0, minPaymentDueDate: undefined }, [], '2026-09-11')
     expect(status.met).toBe(true)
     expect(status.remaining).toBe(0)
   })

@@ -17,13 +17,13 @@ const URL = 'http://localhost:4173';
   for (const d of ['6', '3', '0', '4']) await page.click(`button:has-text("${d}")`, { timeout: 3000 }).catch(() => {});
   await page.waitForTimeout(800);
 
-  // We're on Upcoming Payments by default — scope everything to the GEM VISA Deep card
+  // We're on Upcoming Payments by default — scope everything to the Rewards Card A card
   // specifically (the page has many other number inputs; an unscoped locator would grab
   // the wrong one).
-  const cardHeading = page.locator('span', { hasText: 'GEM VISA Deep' }).first();
+  const cardHeading = page.locator('span', { hasText: 'Rewards Card A' }).first();
   await cardHeading.scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
-  const cardContainer = page.locator('div.label-cut', { has: page.locator('span.label-tab', { hasText: 'GEM VISA Deep' }) }).first();
+  const cardContainer = page.locator('div.label-cut', { has: page.locator('span.label-tab', { hasText: 'Rewards Card A' }) }).first();
 
   // Real due-date badge check
   const badgeInfo = await page.evaluate(() => {
@@ -41,12 +41,12 @@ const URL = 'http://localhost:4173';
   });
   console.log('BALANCE_BEFORE', balanceBefore);
 
-  // Click "Record a payment" SCOPED to the GEM VISA Deep card
+  // Click "Record a payment" SCOPED to the Rewards Card A card
   const recordBtn = cardContainer.locator('button', { hasText: 'Record a payment' }).first();
   await recordBtn.click();
   await page.waitForTimeout(300);
   const amountInput = cardContainer.locator('input[type="number"]').first();
-  await amountInput.fill('325');
+  await amountInput.fill('250');
   await page.screenshot({ path: `${OUT}/r20-record-payment-form.png`, fullPage: false });
 
   const recordConfirm = cardContainer.locator('button', { hasText: 'Record' }).first();
@@ -80,7 +80,7 @@ const URL = 'http://localhost:4173';
 
   // Test the filter
   const select = page.locator('select').last();
-  await select.selectOption({ label: 'GEM VISA Deep' });
+  await select.selectOption({ label: 'Rewards Card A' });
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${OUT}/r20-payment-history-filtered.png`, fullPage: false });
   const filteredCount = await page.evaluate(() => {
@@ -91,7 +91,7 @@ const URL = 'http://localhost:4173';
 
   // Label readability check
   const labelInfo = await page.evaluate(() => {
-    const el = Array.from(document.querySelectorAll('.label-tab')).find((s) => /GEM VISA/i.test(s.textContent || ''));
+    const el = Array.from(document.querySelectorAll('.label-tab')).find((s) => /Rewards Card/i.test(s.textContent || ''));
     if (!el) return null;
     const cs = getComputedStyle(el);
     return { text: el.textContent, fontSize: cs.fontSize, fontWeight: cs.fontWeight, textShadow: cs.textShadow };

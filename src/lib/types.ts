@@ -41,7 +41,7 @@ export interface RecurringBill {
   previousAmount?: number
 }
 
-/** One Latitude-style "plan" (interest-free installment plan) sitting inside a credit card. */
+/** One Card-provider-style "plan" (interest-free installment plan) sitting inside a credit card. */
 export interface InstallmentPlan {
   id: string
   name: string
@@ -210,7 +210,7 @@ export type PaymentTargetType = 'recurringBill' | 'creditCard' | 'installmentPla
 
 /**
  * Real payment history, not just a paid/unpaid boolean (Round 20 — expanded
- * mid-build after Deep's real GEM VISA $325 payment made the simpler binary
+ * mid-build after Deep's real Rewards Card $250 payment made the simpler binary
  * version insufficient: he needed to see the real due DATE, actually record
  * an amount+date payment that reduces the real balance, and later filter a
  * real history of what was paid when). One record per real payment made:
@@ -219,7 +219,7 @@ export type PaymentTargetType = 'recurringBill' | 'creditCard' | 'installmentPla
  *   PaidBillRecord behaviour, now a special case of this).
  * - `creditCard`/`installmentPlan`/`deviceRepayment` payments reduce a real
  *   running balance (see applyPaymentToCard/Plan/Device in logic.ts) and
- *   don't tie to one dated instance — GEM VISA doesn't publish how it
+ *   don't tie to one dated instance — Rewards Card doesn't publish how it
  *   allocates a card payment across concurrent plans, so a card payment
  *   reduces the CARD's overall balance, not each plan individually
  *   (disclosed as a real scope boundary, not silently guessed).

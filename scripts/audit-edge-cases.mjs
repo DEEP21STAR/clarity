@@ -45,7 +45,7 @@ async function unlock(page) {
     await page.evaluate(() => {
       const raw = localStorage.getItem('clarity-dashboard-state-v5');
       const state = JSON.parse(raw);
-      const card = state.creditCards.find((c) => c.id === 'card-gem-visa-deep');
+      const card = state.creditCards.find((c) => c.id === 'card-sample-a');
       card.plans[0] = { ...card.plans[0], remaining: card.plans[0].total, monthsRemaining: card.plans[0].monthsTotal }; // exactly 0% paid
       card.plans[1] = { ...card.plans[1], remaining: 0 }; // exactly 100% paid
       localStorage.setItem('clarity-dashboard-state-v5', JSON.stringify(state));
@@ -58,7 +58,7 @@ async function unlock(page) {
     });
     await page.waitForTimeout(1000);
     await page.evaluate(() => {
-      const el = Array.from(document.querySelectorAll('span')).find((s) => s.textContent === 'GEM VISA Deep');
+      const el = Array.from(document.querySelectorAll('span')).find((s) => s.textContent === 'Rewards Card A');
       el?.scrollIntoView({ block: 'center' });
     });
     await page.waitForTimeout(300);

@@ -18,7 +18,7 @@ const SEVERITY_RING_COLOR: Record<'red' | 'amber' | 'normal', string> = {
   normal: '#34d399',
 }
 
-/** One installment plan card — skinned in the app's neon-aurora language, inspired by (not copied from) Latitude's "My Plans" UI. */
+/** One installment plan card — skinned in the app's neon-aurora language, inspired by (not copied from) a card provider's plans UI. */
 export function InstallmentPlanCard({ plan, delay = 0, expiredPlanRate = 0 }: { plan: InstallmentPlan; delay?: number; expiredPlanRate?: number }) {
   const severity = getPlanSeverity(plan)
   const progress = planProgressPercent(plan)
@@ -131,7 +131,7 @@ export function InstallmentPlanCard({ plan, delay = 0, expiredPlanRate = 0 }: { 
               ? <>Payoff in <strong className="text-white">{payoff.months} mo</strong> (was {baselinePayoff.months} mo){plan.expired && <> · interest paid ~{formatCurrency(payoff.totalInterest)}</>}</>
               : 'Add a payment amount to see a payoff estimate.'}
           </p>
-          {plan.expired && <p className="mt-1 text-xs text-white/55">Expired-plan estimate assumes a baseline payment of max($25, 2% of balance) plus your extra — Latitude doesn't expose a real per-plan minimum once expired.</p>}
+          {plan.expired && <p className="mt-1 text-xs text-white/55">Expired-plan estimate assumes a baseline payment of max($25, 2% of balance) plus your extra — the card provider doesn't expose a real per-plan minimum once expired.</p>}
         </div>
       )}
     </div>
@@ -153,7 +153,7 @@ export function CreditCardAccountPanel({ card, delay = 0 }: { card: CreditCardAc
     }
   })
 
-  // Coordinator follow-up, real gap Deep found: recording a real $325 payment against this
+  // Coordinator follow-up, real gap Deep found: recording a real $250 payment against this
   // card correctly dropped its balance, but "Min Payment" showed the same static figure —
   // nothing was tracking payments made THIS cycle against the minimum. A minimum payment is a
   // per-cycle requirement, satisfied once enough has been paid, not a number to literally
@@ -211,7 +211,7 @@ export function CreditCardAccountPanel({ card, delay = 0 }: { card: CreditCardAc
       </div>
 
       {/* #8 expanded — a real payment here reduces card.balance / increases availableToSpend.
-          Reduces the CARD's overall balance, not each plan individually — GEM VISA doesn't
+          Reduces the CARD's overall balance, not each plan individually — Rewards Card doesn't
           publish how it allocates a payment across concurrent plans, so this app doesn't guess. */}
       <div className="mt-3">
         <RecordPaymentButton targetType="creditCard" targetId={card.id} targetLabel={card.name} defaultAmount={card.minPayment > 0 ? card.minPayment : undefined} />

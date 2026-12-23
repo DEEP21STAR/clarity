@@ -48,14 +48,14 @@ describe('Forward cash-flow projection (Phase 2.1)', () => {
   })
 
   it('matches 3 hand-computed future dates: payday Fridays add income, the 15th subtracts rent', () => {
-    // Anchor Friday is 2026-09-11 (combined, $1,100); 2026-09-18 weekly-only ($600).
+    // Anchor Friday is 2026-09-11 (combined, $800); 2026-09-18 weekly-only ($500).
     const series = projectBalanceSeries(0, '2026-09-10', 10, bills, [], [])
     const d11 = series.find((p) => p.date === '2026-09-11')!
     const d15 = series.find((p) => p.date === '2026-09-15')!
     const d18 = series.find((p) => p.date === '2026-09-18')!
-    expect(d11.balance).toBe(1100) // just the combined payday, no bill yet
-    expect(d15.balance).toBe(1100 - 1000) // rent hits
-    expect(d18.balance).toBe(1100 - 1000 + 600) // weekly-only payday
+    expect(d11.balance).toBe(800) // just the combined payday, no bill yet
+    expect(d15.balance).toBe(800 - 1000) // rent hits
+    expect(d18.balance).toBe(800 - 1000 + 500) // weekly-only payday
   })
 
   it('one-off entries land on their exact date', () => {
@@ -144,8 +144,8 @@ describe('What-if extra-payment slider (Phase 2.6)', () => {
 describe('Household Deep/Mimi/Combined split (Phase 2.8) — combined === deep + mimi exactly', () => {
   const bills: RecurringBill[] = [
     { id: 'b1', name: 'Rent', amount: 1000, frequency: 'monthly', dueDay: 1, dueDayIsEstimate: true, category: 'housing', active: true, owner: 'shared', sharedSplitDeepPercent: 60 },
-    { id: 'b2', name: 'GEM VISA Deep', amount: 300, frequency: 'monthly', dueDay: 17, dueDayIsEstimate: false, category: 'debt', active: true, owner: 'deep' },
-    { id: 'b3', name: 'GEM VISA Mimi', amount: 0, frequency: 'monthly', dueDay: 1, dueDayIsEstimate: true, category: 'debt', active: true, owner: 'mimi' },
+    { id: 'b2', name: 'Rewards Card A', amount: 300, frequency: 'monthly', dueDay: 17, dueDayIsEstimate: false, category: 'debt', active: true, owner: 'deep' },
+    { id: 'b3', name: 'Rewards Card B', amount: 0, frequency: 'monthly', dueDay: 1, dueDayIsEstimate: true, category: 'debt', active: true, owner: 'mimi' },
   ]
   it('deep-view + mimi-view totals sum to combined-view total exactly', () => {
     const deepTotal = totalBillsForHousehold(bills, 'deep')
@@ -159,11 +159,11 @@ describe('Household Deep/Mimi/Combined split (Phase 2.8) — combined === deep +
   })
   it('a card balance owned solely by one person contributes nothing to the other person\'s view', () => {
     const cards: CreditCardAccount[] = [
-      { id: 'c1', name: 'GEM VISA Deep', balance: 9900, availableToSpend: 0, minPayment: 0, rates: { purchase: 0, cashAdvance: 0, interestFreePlan: 0, expiredPlanRate: 0 }, plans: [], owner: 'deep' },
+      { id: 'c1', name: 'Rewards Card A', balance: 6400, availableToSpend: 0, minPayment: 0, rates: { purchase: 0, cashAdvance: 0, interestFreePlan: 0, expiredPlanRate: 0 }, plans: [], owner: 'deep' },
     ]
-    expect(totalCardBalanceForHousehold(cards, 'deep')).toBe(9900)
+    expect(totalCardBalanceForHousehold(cards, 'deep')).toBe(6400)
     expect(totalCardBalanceForHousehold(cards, 'mimi')).toBe(0)
-    expect(totalCardBalanceForHousehold(cards, 'combined')).toBe(9900)
+    expect(totalCardBalanceForHousehold(cards, 'combined')).toBe(6400)
   })
 })
 

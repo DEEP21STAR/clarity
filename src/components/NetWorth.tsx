@@ -43,7 +43,7 @@ export function NetWorth() {
         </StatCard>
         <StatCard label="Total Liabilities" glow="danger" delay={0.05}>
           <div className="mt-4 text-3xl font-bold text-rose-300 tabular-nums"><CountUp value={breakdown.totalLiabilities} prefix="$" /></div>
-          <p className="text-xs text-white/55 mt-2">GEM VISA card balances + tracked Debts.</p>
+          <p className="text-xs text-white/55 mt-2">Rewards Card card balances + tracked Debts.</p>
         </StatCard>
         <StatCard label="Net Worth" glow={breakdown.netWorth >= 0 ? 'success' : 'danger'} delay={0.1}>
           <div className={`mt-4 text-3xl font-bold tabular-nums ${breakdown.netWorth >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>

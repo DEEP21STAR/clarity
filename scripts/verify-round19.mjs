@@ -135,7 +135,7 @@ function contrast(hexA, hexB) {
   console.log('DUE_BADGES_RECURRING_BILLS', JSON.stringify(dueBadgeInfo));
   await page.screenshot({ path: `${OUT}/r19-01-recurring-bills-traffic-light-AFTER.png`, fullPage: true });
 
-  // GEM VISA min payment due badge
+  // Rewards Card min payment due badge
   const gemBadge = await page.evaluate(() => {
     const headers = Array.from(document.querySelectorAll('div')).filter((d) => d.textContent?.trim() === 'Min Payment');
     for (const h of headers) {
@@ -145,7 +145,7 @@ function contrast(hexA, hexB) {
     }
     return null;
   });
-  console.log('GEM_VISA_MIN_PAYMENT_BADGE', JSON.stringify(gemBadge));
+  console.log('CARD_MIN_PAYMENT_BADGE', JSON.stringify(gemBadge));
 
   // Periodic bill gauge (Gas) pending banner severity-driven color
   const periodicBanner = await page.evaluate(() => {

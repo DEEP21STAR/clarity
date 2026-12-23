@@ -69,7 +69,7 @@ async function goTab(page, name) {
   await page.screenshot({ path: `${OUT}/final-06-calendar-before.png`, fullPage: false });
   const nextBtn = page.locator('button').filter({ has: page.locator('svg') }).nth(1);
   // Click a real bill entry to mark paid
-  const billBtn = page.locator('button', { hasText: /Rent|Gas|GEM/ }).first();
+  const billBtn = page.locator('button', { hasText: /Rent|Gas|Rewards/ }).first();
   if (await billBtn.count() > 0) {
     await billBtn.click();
     await page.waitForTimeout(400);

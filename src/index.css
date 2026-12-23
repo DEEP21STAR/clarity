@@ -149,7 +149,7 @@ body::after {
   left: 1rem;
   padding: 0 0.5rem;
   /*
-   * Round 20 pixel fix: Deep specifically flagged "GEM VISA DEEP" (a longer
+   * Round 20 pixel fix: Deep specifically flagged "Rewards Card DEEP" (a longer
    * label) as hard to read at the original 0.65rem/0.12em-letter-spacing
    * combo — small size + wide tracking is a legibility trap for anything
    * beyond ~6 characters. Bumped size, tightened tracking slightly, and
@@ -274,7 +274,7 @@ body::after {
 @keyframes icon-fold-unfold { 0%,100% { transform: scaleX(1); } 50% { transform: scaleX(0.82); } }
 .icon-fold { animation: icon-fold-unfold 3.2s ease-in-out infinite; }
 
-/* ===================== GEM VISA card "deal" entrance ===================== */
+/* ===================== Rewards Card card "deal" entrance ===================== */
 @keyframes card-deal-in {
   0% { opacity: 0; transform: translateX(-60px) rotate(-8deg) scale(0.9); }
   100% { opacity: 1; transform: translateX(0) rotate(0deg) scale(1); }

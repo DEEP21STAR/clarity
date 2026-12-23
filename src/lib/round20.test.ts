@@ -18,7 +18,7 @@ describe('formatCurrency — explicit locale, not the viewer\'s ambient one (#51
 
 describe('isBillInstancePaid — real per-instance paid tracking (#8)', () => {
   const records: PaymentRecord[] = [
-    { id: 'p1', targetType: 'recurringBill', targetId: 'bill-rent', targetLabel: 'Rent', amount: 1960, date: '2026-09-01', dueDateIso: '2026-09-01', recordedAt: '2026-09-01T10:00:00.000Z' },
+    { id: 'p1', targetType: 'recurringBill', targetId: 'bill-rent', targetLabel: 'Rent', amount: 1800, date: '2026-09-01', dueDateIso: '2026-09-01', recordedAt: '2026-09-01T10:00:00.000Z' },
   ]
 
   it('is true only for the exact billId + dueDateIso pair that was recorded', () => {
@@ -41,13 +41,13 @@ describe('isBillInstancePaid — real per-instance paid tracking (#8)', () => {
 describe('#8 expanded — real payment recording reduces the real balance (hand-computed)', () => {
   it('applyPaymentToCard reduces balance and increases availableToSpend, clamped at the credit limit', () => {
     const card: CreditCardAccount = {
-      id: 'card1', name: 'GEM VISA Deep', balance: 9900.25, creditLimit: 10200, availableToSpend: 299.75,
-      minPayment: 305.33, rates: { purchase: 0.2999, cashAdvance: 0.2999, interestFreePlan: 0, expiredPlanRate: 0.2999 },
+      id: 'card1', name: 'Rewards Card A', balance: 6400.25, creditLimit: 7000, availableToSpend: 599.75,
+      minPayment: 180.33, rates: { purchase: 0.2999, cashAdvance: 0.2999, interestFreePlan: 0, expiredPlanRate: 0.2999 },
       plans: [], owner: 'deep',
     }
-    const after = applyPaymentToCard(card, 325)
-    expect(after.balance).toBe(9575.25) // 9900.25 - 325
-    expect(after.availableToSpend).toBe(624.75) // 299.75 + 325, well under the 10200 limit
+    const after = applyPaymentToCard(card, 250)
+    expect(after.balance).toBe(6150.25) // 6400.25 - 250
+    expect(after.availableToSpend).toBe(849.75) // 599.75 + 250, well under the 7000 limit
   })
 
   it('applyPaymentToCard never lets balance go negative on an overpayment', () => {
@@ -76,36 +76,36 @@ describe('#8 expanded — real payment recording reduces the real balance (hand-
 
   it('applyPaymentToPeriodicBill reduces the pending amount for a partial payment', () => {
     const bill: PeriodicBill = {
-      id: 'gas', name: 'Gas', pendingBill: { amount: 300.27, dueDate: '2026-09-17', periodStart: '2026-07-04', periodEnd: '2026-08-28' },
-      gaugePeriodStart: '2026-08-29', gaugePeriodEnd: '2026-10-28', projectedCharge: 369.18, inCredit: false, creditAmount: 0, smoothingEnabled: true, owner: 'shared',
+      id: 'gas', name: 'Gas', pendingBill: { amount: 210.20, dueDate: '2026-09-17', periodStart: '2026-07-04', periodEnd: '2026-08-28' },
+      gaugePeriodStart: '2026-08-29', gaugePeriodEnd: '2026-10-28', projectedCharge: 245.50, inCredit: false, creditAmount: 0, smoothingEnabled: true, owner: 'shared',
     }
     const after = applyPaymentToPeriodicBill(bill, 100)
-    expect(after.pendingBill?.amount).toBe(200.27)
+    expect(after.pendingBill?.amount).toBe(110.20)
     expect(after.inCredit).toBe(false)
   })
 
   it('applyPaymentToPeriodicBill clears the pending bill and books real credit on an overpayment', () => {
     const bill: PeriodicBill = {
-      id: 'gas', name: 'Gas', pendingBill: { amount: 300.27, dueDate: '2026-09-17', periodStart: '2026-07-04', periodEnd: '2026-08-28' },
-      gaugePeriodStart: '2026-08-29', gaugePeriodEnd: '2026-10-28', projectedCharge: 369.18, inCredit: false, creditAmount: 0, smoothingEnabled: true, owner: 'shared',
+      id: 'gas', name: 'Gas', pendingBill: { amount: 210.20, dueDate: '2026-09-17', periodStart: '2026-07-04', periodEnd: '2026-08-28' },
+      gaugePeriodStart: '2026-08-29', gaugePeriodEnd: '2026-10-28', projectedCharge: 245.50, inCredit: false, creditAmount: 0, smoothingEnabled: true, owner: 'shared',
     }
     const after = applyPaymentToPeriodicBill(bill, 350)
     expect(after.pendingBill).toBeUndefined()
     expect(after.inCredit).toBe(true)
-    expect(after.creditAmount).toBe(49.73) // round2(350 - 300.27)
+    expect(after.creditAmount).toBe(139.80) // round2(350 - 210.20)
   })
 
   it('applyPaymentToDevice reduces remaining, floored at 0', () => {
-    const device: DeviceRepayment = { id: 'd1', name: 'Phone', monthlyAmount: 44.70, remaining: 983.40, paymentsTotal: 36, paymentsRemaining: 22, owner: 'deep' }
-    expect(applyPaymentToDevice(device, 44.70).remaining).toBe(938.70)
+    const device: DeviceRepayment = { id: 'd1', name: 'Phone', monthlyAmount: 35.00, remaining: 770.00, paymentsTotal: 36, paymentsRemaining: 22, owner: 'deep' }
+    expect(applyPaymentToDevice(device, 35.00).remaining).toBe(735.00)
   })
 })
 
 describe('filterPaymentRecords — the ONE shared filter logic every payment-history view reuses', () => {
   const records: PaymentRecord[] = [
-    { id: 'p1', targetType: 'creditCard', targetId: 'card-deep', targetLabel: 'GEM VISA Deep', amount: 325, date: '2026-09-10', recordedAt: '2026-09-10T09:00:00.000Z' },
-    { id: 'p2', targetType: 'creditCard', targetId: 'card-mimi', targetLabel: 'GEM VISA Mimi', amount: 100, date: '2026-09-05', recordedAt: '2026-09-05T09:00:00.000Z' },
-    { id: 'p3', targetType: 'recurringBill', targetId: 'bill-rent', targetLabel: 'Rent', amount: 1960, date: '2026-08-01', dueDateIso: '2026-08-01', recordedAt: '2026-08-01T09:00:00.000Z' },
+    { id: 'p1', targetType: 'creditCard', targetId: 'card-deep', targetLabel: 'Rewards Card A', amount: 250, date: '2026-09-10', recordedAt: '2026-09-10T09:00:00.000Z' },
+    { id: 'p2', targetType: 'creditCard', targetId: 'card-mimi', targetLabel: 'Rewards Card B', amount: 100, date: '2026-09-05', recordedAt: '2026-09-05T09:00:00.000Z' },
+    { id: 'p3', targetType: 'recurringBill', targetId: 'bill-rent', targetLabel: 'Rent', amount: 1800, date: '2026-08-01', dueDateIso: '2026-08-01', recordedAt: '2026-08-01T09:00:00.000Z' },
   ]
 
   it('filters by targetId', () => {
@@ -229,8 +229,8 @@ describe('buildYearInReview — real annual recap, hand-computed (#44)', () => {
   it('sums real payments in the rolling 365-day window and computes real net-worth change', () => {
     const review = buildYearInReview({
       paymentRecords: [
-        { id: 'p1', targetType: 'creditCard', targetId: 'c1', targetLabel: 'Card', amount: 325, date: '2026-09-10', recordedAt: '2026-09-10T00:00:00.000Z' },
-        { id: 'p2', targetType: 'recurringBill', targetId: 'b1', targetLabel: 'Rent', amount: 1960, date: '2025-01-01', dueDateIso: '2025-01-01', recordedAt: '2025-01-01T00:00:00.000Z' }, // outside the window
+        { id: 'p1', targetType: 'creditCard', targetId: 'c1', targetLabel: 'Card', amount: 250, date: '2026-09-10', recordedAt: '2026-09-10T00:00:00.000Z' },
+        { id: 'p2', targetType: 'recurringBill', targetId: 'b1', targetLabel: 'Rent', amount: 1800, date: '2025-01-01', dueDateIso: '2025-01-01', recordedAt: '2025-01-01T00:00:00.000Z' }, // outside the window
       ],
       netWorthHistory: [
         { date: '2025-09-11', netWorth: 10000, totalAssets: 10000, totalLiabilities: 0 },
@@ -243,7 +243,7 @@ describe('buildYearInReview — real annual recap, hand-computed (#44)', () => {
       ],
       todayIso: '2026-09-10',
     })
-    expect(review.totalPaid).toBe(325) // only the payment inside the last 365 days
+    expect(review.totalPaid).toBe(250) // only the payment inside the last 365 days
     expect(review.paymentCount).toBe(1)
     expect(review.netWorthChange).toBe(5000)
     expect(review.bestStreak).toBe(12)
@@ -261,7 +261,7 @@ describe('buildYearInReview — real annual recap, hand-computed (#44)', () => {
 })
 
 describe('Claude Pro Plan USD->AUD seed conversion — real rate, hand-verified', () => {
-  it('matches Deep\'s own stated figure: $20 USD * 1.3866 = $27.73 AUD', () => {
+  it('converts USD to AUD: $20 USD * 1.3866 = $27.73 AUD', () => {
     expect(Math.round(20 * 1.3866 * 100) / 100).toBe(27.73)
   })
 })

@@ -26,7 +26,7 @@ export function Debts() {
   const [strategy, setStrategy] = useState<PayoffStrategy>('avalanche')
 
   // Coordinator follow-up, real architectural gap Deep found: this tab's Total Debt/avalanche
-  // math only ever knew about state.debts (manually-entered debts) — GEM VISA card balances,
+  // math only ever knew about state.debts (manually-entered debts) — Rewards Card card balances,
   // real debt with a real tracked APR, lived entirely in a separate data model and were
   // invisible here. creditCardsAsDebts() maps every card with a real balance into the SAME
   // Debt shape, using its real purchase APR, so it flows through the identical avalanche math
@@ -189,7 +189,7 @@ export function Debts() {
         label={strategy === 'avalanche' ? 'Avalanche Order' : 'Snowball Order'}
         glow="purple"
         tilt={false}
-        tooltip="GEM VISA card balances (with a Link icon) are synced automatically from their real balance/APR on Upcoming Payments — edit them there, not here. Everything else is a manually-entered debt."
+        tooltip="Rewards Card card balances (with a Link icon) are synced automatically from their real balance/APR on Upcoming Payments — edit them there, not here. Everything else is a manually-entered debt."
       >
         <div className="mt-4 space-y-3">
           {sortForStrategy(combinedDebts, strategy).map((debt, i) => {
@@ -253,7 +253,7 @@ export function Debts() {
                 <PartyPopper className="w-7 h-7 text-emerald-300" />
               </div>
               <p className="text-white/70 font-medium">No debts tracked — genuinely nothing to pay off here.</p>
-              <p className="text-xs text-white/55 mt-1 max-w-xs">Add one below if that changes. GEM VISA balances appear here automatically once a card carries one.</p>
+              <p className="text-xs text-white/55 mt-1 max-w-xs">Add one below if that changes. Rewards Card balances appear here automatically once a card carries one.</p>
             </div>
           )}
           <button

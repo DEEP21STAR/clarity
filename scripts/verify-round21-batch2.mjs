@@ -50,7 +50,7 @@ async function unlock(page) {
   const numericCaption = await page.locator('text=/^\\d{2}\\/\\d{2}\\/\\d{4}$/').first().textContent().catch(() => null);
   console.log('2b. DD/MM/YYYY read-out caption near a date input:', numericCaption);
 
-  // ===== 3. Debts tab real GEM VISA balances =====
+  // ===== 3. Debts tab real Rewards Card balances =====
   await page.locator('nav button', { hasText: 'Debts' }).first().click();
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${OUT}/b2-debts-full.png`, fullPage: true });

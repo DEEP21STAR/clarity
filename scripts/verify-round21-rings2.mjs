@@ -12,11 +12,11 @@ const OUT = '/tmp/claude-1000/-home-deep/9d98deb9-2c4e-4425-b219-a1a8c0645978/sc
   for (const d of ['6', '3', '0', '4']) await page.click(`button:has-text("${d}")`, { timeout: 3000 }).catch(() => {});
   await page.waitForTimeout(800);
 
-  // Partial payment case ($150 against the $305.33 minimum, under it): click the card-level
+  // Partial payment case ($150 against the $180.33 minimum, under it): click the card-level
   // "Record a payment" specifically (the FIRST one on the page, directly under the card header
   // — plan-level ones live further down and were what the ambiguous locator grabbed before).
   await page.evaluate(() => {
-    const el = Array.from(document.querySelectorAll('span')).find((s) => s.textContent === 'GEM VISA Deep');
+    const el = Array.from(document.querySelectorAll('span')).find((s) => s.textContent === 'Rewards Card A');
     el?.scrollIntoView({ block: 'center' });
   });
   await page.waitForTimeout(300);

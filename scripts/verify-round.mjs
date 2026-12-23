@@ -17,7 +17,7 @@ const browser = await chromium.launch()
   await page.screenshot({ path: `${outDir}/pin-gate-wrong.png` })
   await page.waitForTimeout(700) // rejection reset
 
-  // Correct PIN 6304
+  // Correct PIN the PIN
   for (const d of ['6', '3', '0', '4']) {
     const btn = page.locator('button', { hasText: d }).first()
     await btn.click()

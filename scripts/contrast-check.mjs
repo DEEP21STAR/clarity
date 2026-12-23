@@ -7,7 +7,7 @@ await page.waitForTimeout(1500)
 
 const pinButtons = page.locator('button:has-text("6")').first()
 if (await pinButtons.isVisible({ timeout: 2000 }).catch(() => false)) {
-  console.log('PIN gate detected, clicking 6304')
+  console.log('PIN gate detected, clicking the PIN')
   for (const digit of ['6', '3', '0', '4']) {
     await page.locator(`button`, { hasText: new RegExp(`^${digit}$`) }).first().click()
     await page.waitForTimeout(200)

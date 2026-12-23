@@ -8,7 +8,7 @@ import { DateField } from './DateField'
 
 /**
  * #8 expanded, Round 20 — the real "record a payment" action Deep asked
- * for after his actual $325 GEM VISA payment had nowhere to go: amount +
+ * for after his actual $250 Rewards Card payment had nowhere to go: amount +
  * date, and it actually reduces the target's real balance/remaining
  * (via recordPayment() in store.tsx → applyPayment* in logic.ts), not just
  * a boolean. Small inline expandable form so it stays close to the

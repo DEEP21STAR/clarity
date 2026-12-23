@@ -234,8 +234,7 @@ export function SetupWizard({ mode = 'demo' }: { mode?: 'demo' | 'onboarding' } 
   // storage key (DEMO_DASHBOARD_KEY) that is NOT 'clarity-dashboard-state-v5' — his real data
   // is a completely separate localStorage key and this code path never reads or writes it.
   // Deliberately starts from an EMPTY base, not DEFAULT_STATE's own SEED_BILLS/SEED_CREDIT_CARDS
-  // — those are Deep's own real placeholder data (a real $9,900.25 "GEM VISA Deep" balance
-  // among them) and must never leak into a fresh client's first look at their own dashboard.
+  // — those are example figures and must never appear in a fresh client's first look at their own dashboard.
   //
   // 2026-09-23 follow-up — income is now genuinely per-instance too (state.incomeAnchor,
   // see store.tsx/logic.ts), not the hardcoded INCOME_ANCHOR constant this comment used to

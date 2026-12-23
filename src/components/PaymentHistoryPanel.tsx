@@ -19,7 +19,7 @@ const TARGET_ICON: Record<PaymentTargetType, typeof CreditCard> = {
 
 /**
  * #8 expanded, Round 20 — real, filterable payment history across EVERY
- * balance-bearing thing in the app (GEM VISA cards/plans, recurring bills,
+ * balance-bearing thing in the app (Rewards Card cards/plans, recurring bills,
  * periodic bills, device repayments), all writing into the same
  * `state.paymentRecords` ledger via recordPayment() in store.tsx. One place
  * to see "what did I actually pay, and when."
@@ -44,7 +44,7 @@ export function PaymentHistoryPanel() {
   }
 
   return (
-    <StatCard label="Payment History" glow="success" tooltip="Every real payment recorded across GEM VISA cards, recurring bills, periodic bills, and device repayments — one filterable ledger.">
+    <StatCard label="Payment History" glow="success" tooltip="Every real payment recorded across Rewards Card cards, recurring bills, periodic bills, and device repayments — one filterable ledger.">
       <p className="mt-4 text-xs text-white/55">
         {state.paymentRecords.length} payment{state.paymentRecords.length === 1 ? '' : 's'} recorded, total {formatCurrency(state.paymentRecords.reduce((s, r) => s + r.amount, 0))}.
       </p>

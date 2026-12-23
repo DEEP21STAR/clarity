@@ -3,7 +3,7 @@ import { cn, todayIso, formatShortDate } from '@/lib/utils'
 
 /**
  * Shared traffic-light due-date pill — the ONE place every bill/plan/due-date
- * UI element (Recurring Bills table, Periodic Bill gauges, GEM VISA minimum
+ * UI element (Recurring Bills table, Periodic Bill gauges, Rewards Card minimum
  * payments, Bill Calendar) gets its red/amber/green treatment from, so the
  * colour logic can never drift or duplicate between components.
  *

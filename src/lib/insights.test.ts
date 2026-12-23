@@ -4,12 +4,12 @@ import type { RecurringBill, PeriodicBill, SinkingFund, StreakState } from './ty
 
 describe('buildInsightsTicker — real rotating content from the actual data model', () => {
   const bills: RecurringBill[] = [
-    { id: 'b1', name: 'Rent', amount: 1960, frequency: 'monthly', dueDay: 1, dueDayIsEstimate: true, category: 'housing', active: true, owner: 'shared' },
+    { id: 'b1', name: 'Rent', amount: 1800, frequency: 'monthly', dueDay: 1, dueDayIsEstimate: true, category: 'housing', active: true, owner: 'shared' },
   ]
   const periodicBills: PeriodicBill[] = [
     {
-      id: 'p1', name: 'Gas', pendingBill: { amount: 300.27, dueDate: '2026-09-17', periodStart: '2026-07-04', periodEnd: '2026-08-28' },
-      gaugePeriodStart: '2026-08-29', gaugePeriodEnd: '2026-10-28', projectedCharge: 369.18, inCredit: false, creditAmount: 0, smoothingEnabled: true, owner: 'shared',
+      id: 'p1', name: 'Gas', pendingBill: { amount: 210.20, dueDate: '2026-09-17', periodStart: '2026-07-04', periodEnd: '2026-08-28' },
+      gaugePeriodStart: '2026-08-29', gaugePeriodEnd: '2026-10-28', projectedCharge: 245.50, inCredit: false, creditAmount: 0, smoothingEnabled: true, owner: 'shared',
     },
   ]
   const sinkingFunds: SinkingFund[] = []
@@ -50,9 +50,9 @@ describe('buildInsightsTicker — real rotating content from the actual data mod
   })
 
   it('flags a real price change, using the actual old/new amounts, tagged as a price-type item', () => {
-    const changed: RecurringBill = { ...bills[0], previousAmount: 1800 }
+    const changed: RecurringBill = { ...bills[0], previousAmount: 1650 }
     const items = buildInsightsTicker({ bills: [changed], periodicBills: [], sinkingFunds: [], healthScoreHistory: [], streak: { current: 0, best: 0, lastCheckedDate: '', milestonesHit: [] }, todayIso: '2026-09-10' })
-    const priceItem = items.find((m) => m.text === 'Rent changed from $1,800.00 to $1,960.00')
+    const priceItem = items.find((m) => m.text === 'Rent changed from $1,650.00 to $1,800.00')
     expect(priceItem).toBeDefined()
     expect(priceItem!.type).toBe('price')
   })

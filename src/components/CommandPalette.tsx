@@ -15,7 +15,7 @@ export interface PaletteCommand {
   run: () => void
 }
 
-/** Cmd/Ctrl+K quick-action search — jump to any tab, open a specific GEM VISA plan, or find a specific bill (real live-preview hint: actual amount + frequency, filtered as you type). Keyboard-driven throughout. */
+/** Cmd/Ctrl+K quick-action search — jump to any tab, open a specific Rewards Card plan, or find a specific bill (real live-preview hint: actual amount + frequency, filtered as you type). Keyboard-driven throughout. */
 export function CommandPalette({ tabCommands }: { tabCommands: PaletteCommand[] }) {
   const { state } = useStore()
   const [open, setOpen] = useState(false)

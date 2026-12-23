@@ -392,14 +392,14 @@ export function AppContent() {
                   as broken rather than intentional — this tooltip makes the real scope honest
                   instead of leaving it to look like a bug. */}
               {/* 2026-09-23 round 6 — "it should just say the user who's logged in" (Deep). This
-                  toggle only ever made sense for a two-person household (it's a GEM VISA card
+                  toggle only ever made sense for a two-person household (it's a Rewards Card card
                   filter, per-card ownership of two real cards) — for a single-person account
                   (secondaryName === '', the real signal a solo onboarding leaves behind) there's
                   nothing to filter between, so showing a 3-way Deep/Mimi/Combined toggle read as
                   broken rather than just unnecessary. Labels are now the real onboarded names,
                   not hardcoded "Deep"/"Mimi" literals, for the two-person case. */}
               {state.secondaryName ? (
-                <span title="Filters which GEM VISA card(s) show on Upcoming Payments. Every other tab (including this Dashboard) always shows the full combined household total — income and bills aren't tracked per-person.">
+                <span title="Filters which Rewards Card card(s) show on Upcoming Payments. Every other tab (including this Dashboard) always shows the full combined household total — income and bills aren't tracked per-person.">
                   <SegmentedControl
                     size="sm"
                     value={state.householdView}
@@ -432,7 +432,7 @@ export function AppContent() {
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent('clarity:open-command-palette'))}
-                title="Quick actions: search and jump straight to any tab, or open a specific GEM VISA installment plan — press ⌘K (Ctrl+K) anytime, or click here."
+                title="Quick actions: search and jump straight to any tab, or open a specific Rewards Card installment plan — press ⌘K (Ctrl+K) anytime, or click here."
                 className="hidden md:inline-flex items-center gap-1.5 text-xs text-white/55 hover:text-cyan-300 border border-white/10 hover:border-cyan-400/30 rounded-full px-2.5 py-1 transition-colors"
               >
                 <Command className="w-3 h-3" />
