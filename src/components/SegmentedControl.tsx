@@ -22,7 +22,7 @@ export interface SegmentedOption<T extends string> {
  * black text on the dark track background is invisible there. That's the
  * real cause of "the word looks like it's missing a letter."
  *
- * Real fix: measure the ACTUAL active button's box with getBoundingClientRect
+ * Real fix: measure the ACTUAL active button's box with offsetLeft/offsetWidth (which ignore the page's 3D entrance)
  * and position the thumb in real pixels, not assumed percentages. This is
  * correct for any label length by construction — there's no longer a
  * percentage-vs-content mismatch to have, and the sliding animation is kept
@@ -48,18 +48,20 @@ export function SegmentedControl<T extends string>({
       const track = trackRef.current
       const btn = btnRefs.current.get(value)
       if (!track || !btn) return
-      const trackRect = track.getBoundingClientRect()
-      const btnRect = btn.getBoundingClientRect()
-      // Real measured box, PLUS a small 2px safety margin on each side (belt-and-braces on top
-      // of the real fix above — sub-pixel rounding from getBoundingClientRect should never be
+            // Real measured box, PLUS a small 2px safety margin on each side (belt-and-braces on top
+      // of the real fix above — sub-pixel rounding should never be
       // the thing that clips a glyph again).
-      setThumb({ left: btnRect.left - trackRect.left + track.scrollLeft - 2, width: btnRect.width + 4 })
+      setThumb({ left: btn.offsetLeft - 2, width: btn.offsetWidth + 4 })
     }
     measure()
     // Re-measure on resize/reflow (font load, container width change, etc.) — the whole point
     // of this fix is that the thumb tracks the REAL rendered box, not a one-time assumption.
+    // The app's text size is applied just after first paint, which widens every label without a window resize.
+    const seen = new ResizeObserver(measure)
+    if (trackRef.current) seen.observe(trackRef.current)
+    btnRefs.current.forEach((b) => seen.observe(b))
     window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
+    return () => { seen.disconnect(); window.removeEventListener('resize', measure) }
   }, [value, options.length, size])
 
   // On a narrow phone the track scrolls sideways; keep the chosen option in view.

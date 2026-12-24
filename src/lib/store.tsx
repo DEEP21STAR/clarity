@@ -4,7 +4,7 @@ import { withBudget, type CategoryBudget, type CategoryBudgets } from './categor
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type {
   RecurringBill, Mode, Country, Transaction, Debt, CreditCardAccount, DeviceRepayment, PeriodicBill,
-  Account, NetWorthSnapshot, SavingsGoal, OneOffEntry, SinkingFund, SpendTracker, StreakState, HouseholdView,
+  Account, NetWorthSnapshot, SavingsGoal, OneOffEntry, ShoppingItem, SinkingFund, SpendTracker, StreakState, HouseholdView,
   PaymentRecord, IncomeAnchor,
 } from './types'
 import { SEED_BILLS, SEED_CREDIT_CARDS, SEED_DEVICE_REPAYMENTS, SEED_PERIODIC_BILLS, SEED_ACCOUNTS, INCOME_ANCHOR } from './constants'
@@ -57,6 +57,7 @@ export interface AppState {
   netWorthHistory: NetWorthSnapshot[]
   savingsGoals: SavingsGoal[]
   oneOffEntries: OneOffEntry[]
+  shoppingList: ShoppingItem[]
   sinkingFunds: SinkingFund[]
   householdView: HouseholdView
   spendTracker: SpendTracker
@@ -119,6 +120,7 @@ export const DEFAULT_STATE: AppState = {
   netWorthHistory: [],
   savingsGoals: [],
   oneOffEntries: [],
+  shoppingList: [],
   sinkingFunds: [],
   householdView: 'combined',
   spendTracker: { food: 0, fuel: 0, personal: 0, periodStart: todayIso() },

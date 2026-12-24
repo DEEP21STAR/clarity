@@ -13,7 +13,9 @@ export function backupNudge(args: { lastExportedAt: string | null | undefined; t
   if (!(transactionCount > 0 || historyDays >= 3)) return hide
   const last = lastExportedAt ? Date.parse(lastExportedAt) : NaN
   if (!Number.isFinite(last)) return { show: true, text: 'Your data lives only in this browser and has never been backed up.' }
-  const days = Math.floor((Date.parse(todayIso.slice(0, 10) + 'T12:00:00Z') - last) / 86_400_000)
+  // whole calendar days, both ends on this device's own calendar: a late-evening backup must not count one day short
+  const d = new Date(last)
+  const days = Math.round((Date.parse(todayIso.slice(0, 10) + 'T00:00:00Z') - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86_400_000)
   if (days > 30) return { show: true, text: `Your data lives only in this browser. The last backup was ${days} days ago.` }
   return hide
 }

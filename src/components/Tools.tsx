@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { MoneyField } from '@/components/MoneyField'
+import { setLook, useLook } from '@/lib/look'
 import { useStore } from '@/lib/store'
 import { StatCard } from './StatCard'
 import { CountUp } from './CountUp'
@@ -19,6 +20,7 @@ import { isSpeechRecognitionSupported, startListening, parseVoiceTranscript } fr
 
 export function Tools() {
   const { state, addOneOffEntry, removeOneOffEntry, setSoundEnabled, setCelebrationLevel, setTextScale, setBillAlertsEnabled, setAccentTheme, setColorMode } = useStore()
+  const look = useLook()
   const withUndo = useUndoableDelete()
   const [hoursPerWeek, setHoursPerWeek] = useState(15)
   const [weeksPerYear, setWeeksPerYear] = useState(48)
@@ -179,6 +181,18 @@ export function Tools() {
               className={cn('flex min-h-11 flex-col items-center gap-0.5 rounded-lg border p-3 transition-colors', state.colorMode === m.value ? 'border-white/40 bg-white/5' : 'border-white/10 hover:border-white/20')}
             >
               <span className={cn('text-sm font-semibold', state.colorMode === m.value ? 'text-white' : 'text-white/60')}>{m.label}</span>
+              <span className="text-xs text-white/55">{m.note}</span>
+            </button>
+          ))}
+        </div>
+      </StatCard>
+
+      <StatCard label="Look" glow="cyan" tooltip="Cinematic adds the 3D lake and deeper panels. Original is the look before it. Your data stays the same either way.">
+        <div className="mt-4 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Look">
+          {([{ value: 'cinema', label: 'Cinematic', note: '3D month ahead' }, { value: 'original', label: 'Original', note: 'The look before' }] as const).map((m) => (
+            <button key={m.value} role="radio" aria-checked={look === m.value} onClick={() => setLook(m.value)}
+              className={cn('flex min-h-11 flex-col items-center gap-0.5 rounded-lg border p-3 transition-colors', look === m.value ? 'border-white/40 bg-white/5' : 'border-white/10 hover:border-white/20')}>
+              <span className={cn('text-sm font-semibold', look === m.value ? 'text-white' : 'text-white/60')}>{m.label}</span>
               <span className="text-xs text-white/55">{m.note}</span>
             </button>
           ))}

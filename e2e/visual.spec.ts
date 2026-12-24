@@ -16,7 +16,7 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
       test(`${tab}`, async ({ page }) => {
         await page.clock.setFixedTime(new Date('2026-11-22T10:00:00+13:00'))
         // A recent launch means the short 0.7 s splash, so the page behind it is already settled when we look.
-        await page.addInitScript(() => { try { localStorage.setItem('clarity-last-boot', String(Date.now() - 60_000)) } catch { /* ignore */ } })
+        await page.addInitScript(() => { try { localStorage.setItem('clarity-last-boot', String(Date.now() - 60_000)); localStorage.setItem('clarity-look', 'original') } /* the saved pictures are of the Original look; cinema.spec.ts covers the new one */ catch { /* ignore */ } })
         await openApp(page, tab)
         // The app grades its colours by time of day (a slight hue/saturation filter); switch that off so screenshots only ever change when the design does.
         await page.addStyleTag({ content: '.tint-morning, .tint-evening { filter: none !important; }' })

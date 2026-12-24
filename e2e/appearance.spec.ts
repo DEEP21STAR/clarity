@@ -40,6 +40,7 @@ test('light mode: page text is dark on a light surface across the main screens (
       const L = (c: string) => { const n = (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number); return (0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2]) / 255 }
       const out: string[] = []
       for (const e of document.querySelectorAll<HTMLElement>('h1,h2,h3,p,label,button,a,span')) {
+        if (e.closest('.hz')) continue // the 3D lake is a night picture in both themes, with its own light text
         if (!e.childNodes.length || ![...e.childNodes].some((c) => c.nodeType === 3 && c.textContent!.trim())) continue
         const r = e.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) continue
         const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.color === 'rgba(0, 0, 0, 0)' || cs.webkitTextFillColor === 'rgba(0, 0, 0, 0)' || cs.backgroundClip === 'text' || (cs as unknown as { webkitBackgroundClip?: string }).webkitBackgroundClip === 'text') continue

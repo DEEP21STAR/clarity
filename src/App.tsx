@@ -177,6 +177,9 @@ export function AppContent() {
     else delete root.dataset.theme
   }, [state.colorMode])
 
+  // The Cinematic look tints its panels with the open tab's own colour.
+  useEffect(() => { document.documentElement.style.setProperty('--tab-tint', TAB_ACCENTS[tab]) }, [tab])
+
   // The saved celebration level (Off / Subtle / Showtime) scales every confetti burst.
   useEffect(() => { setCelebrationLevel(state.celebrationLevel ?? 'subtle') }, [state.celebrationLevel])
 
@@ -556,6 +559,7 @@ function IdleMount({ children, delayMs = 500 }: { children: React.ReactNode; del
 
 /** ?demo=1: the whole app on a believable sample household, in its own storage key. No PIN, no boot, never touches real data. */
 function DemoShell() {
+  useEffect(() => { markBooted() }, []) // the demo has no intro, so nothing else would ever let the 3D parts start
   const [seed] = useState(buildDemoSeed)
   const exit = () => { const u = new URL(window.location.href); u.searchParams.delete('demo'); window.location.href = u.toString() }
   const reset = () => { try { window.localStorage.removeItem(DEMO_STORAGE_KEY) } catch { /* ignore */ } window.location.reload() }

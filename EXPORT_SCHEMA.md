@@ -28,6 +28,7 @@ of how Clarity itself is built. Keep this document in sync with
   "debts": [ /* Debt[] */ ],
   "transactions": [ /* Transaction[] */ ],
   "oneOffEntries": [ /* OneOffEntry[] */ ],
+  "shoppingList": [ /* { id, name, price (0 = unknown), done } */ ],
   "netWorthHistory": [ /* NetWorthSnapshot[] */ ],
   "householdView": "combined",
   "streak": { "current": 0, "best": 0, "lastCheckedDate": "", "milestonesHit": [] }

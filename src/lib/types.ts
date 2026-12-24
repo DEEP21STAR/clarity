@@ -148,6 +148,9 @@ export interface SavingsGoal {
 }
 
 /** A one-off (non-recurring) income or expense entry, feeding the cash-flow projection. */
+/** One line on the shopping list. `price` is what it costs altogether (0 = not known yet); `done` = in the trolley. */
+export interface ShoppingItem { id: string; name: string; price: number; done: boolean }
+
 export interface OneOffEntry {
   id: string
   date: string // ISO

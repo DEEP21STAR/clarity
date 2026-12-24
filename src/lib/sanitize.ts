@@ -30,7 +30,7 @@ export function sanitizeTransactions(raw: unknown): Transaction[] {
 /** The saved lists whose rows are objects. One null or number in any of them used to crash every screen that reads the list. */
 export const OBJECT_LIST_FIELDS = [
   'bills', 'accounts', 'debts', 'creditCards', 'deviceRepayments', 'periodicBills', 'netWorthHistory',
-  'savingsGoals', 'oneOffEntries', 'sinkingFunds', 'healthScoreHistory', 'paymentRecords',
+  'savingsGoals', 'oneOffEntries', 'shoppingList', 'sinkingFunds', 'healthScoreHistory', 'paymentRecords',
 ] as const
 
 /**
@@ -109,6 +109,7 @@ export const ROW_SPECS: Record<string, Record<string, Kind>> = {
   savingsGoals: { id: 'string', name: 'string', targetAmount: 'number', contributedAmount: 'number', fundedThisPeriod: 'number' },
   periodicBills: { id: 'string', name: 'string', gaugePeriodStart: 'date', gaugePeriodEnd: 'date', projectedCharge: 'number', inCredit: 'boolean', creditAmount: 'number', smoothingEnabled: 'boolean' },
   oneOffEntries: { id: 'string', date: 'date', description: 'string', amount: 'number' },
+  shoppingList: { id: 'string', name: 'string', price: 'number' },
   netWorthHistory: { date: 'date', netWorth: 'number', totalAssets: 'number', totalLiabilities: 'number' },
   healthScoreHistory: { date: 'date', score: 'number' },
   paymentRecords: { id: 'string', targetId: 'string', targetLabel: 'string', amount: 'number', date: 'date', recordedAt: 'string' },

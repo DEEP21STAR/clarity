@@ -23,6 +23,7 @@ export interface ClarityExport {
   debts: AppState['debts']
   transactions: AppState['transactions']
   oneOffEntries: AppState['oneOffEntries']
+  shoppingList: AppState['shoppingList']
   netWorthHistory: AppState['netWorthHistory']
   householdView: AppState['householdView']
   streak: AppState['streak']
@@ -45,6 +46,7 @@ export function buildFullExportJson(state: AppState): ClarityExport {
     debts: state.debts,
     transactions: state.transactions,
     oneOffEntries: state.oneOffEntries,
+    shoppingList: state.shoppingList,
     netWorthHistory: state.netWorthHistory,
     householdView: state.householdView,
     streak: state.streak,

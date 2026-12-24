@@ -60,6 +60,10 @@ export function buildDemoSeed(): AppState {
     transactions,
     savingsGoals: goals,
     oneOffEntries: [],
+    shoppingList: [
+      { id: 'demo-shop-1', name: 'Milk', price: 4.5, done: true }, { id: 'demo-shop-2', name: 'Bread', price: 3.8, done: true }, { id: 'demo-shop-3', name: 'Chicken', price: 16, done: true },
+      { id: 'demo-shop-4', name: 'Kūmara', price: 6.2, done: false }, { id: 'demo-shop-5', name: 'Coffee', price: 12.5, done: false }, { id: 'demo-shop-6', name: 'Apples', price: 5.4, done: false },
+    ],
     netWorthHistory: [],
     healthScoreHistory: [],
     sinkingFunds: [],

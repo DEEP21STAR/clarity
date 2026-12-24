@@ -65,6 +65,8 @@ export function BillCalendar() {
 
   const monthLabel = formatMonthYear(cursor.year, cursor.month)
 
+  const isToday = (day: number | null) => !!day && today === `${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+
   const goMonth = (delta: number) => {
     setSlideDir(delta > 0 ? 'right' : 'left')
     setCursor((c) => shiftMonth(c, delta))
@@ -117,13 +119,14 @@ export function BillCalendar() {
             return (
               <div
                 key={i}
-                className={`min-h-[64px] min-w-0 overflow-hidden rounded-lg border p-1 text-left ${day ? 'border-white/10' : 'border-transparent'}`}
+                aria-current={isToday(day) ? 'date' : undefined}
+                className={`cal-day min-h-[64px] min-w-0 overflow-hidden rounded-lg border p-1 text-left ${isToday(day) ? 'border-cyan-300 ring-2 ring-cyan-300/60' : day ? 'border-white/10' : 'border-transparent'}`}
                 style={day ? { backgroundColor: `rgba(168,85,247,${heat})` } : undefined}
               >
                 {day && (
                   <>
                     <div className="flex items-center justify-between text-xs text-white/55">
-                      <span>{day}</span>
+                      <span className={isToday(day) ? 'rounded bg-cyan-300 font-bold text-black sm:px-1.5' : undefined}>{day}{isToday(day) && <span className="sr-only"> (today)</span>}</span>
                       {dayTotal > 0 && <span className="sr-only sm:not-sr-only text-white/55">{formatCurrency(dayTotal)}</span>}
                     </div>
                     <div className="space-y-0.5 mt-0.5">

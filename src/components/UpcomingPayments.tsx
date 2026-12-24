@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { heroAmountSize } from '@/lib/heroSize'
+import { useLook } from '@/lib/look'
+import { MoneyHorizon } from './MoneyHorizon'
 import { allocationCaption } from '@/lib/allocationCaption'
 import gsap from 'gsap'
 import { haptic } from '@/lib/haptics'
@@ -58,6 +60,7 @@ export function UpcomingPayments() {
   const [personalSplit, setPersonalSplit] = useState<PersonalSplit>(DEFAULT_PERSONAL_SPLIT)
   const [billsView, setBillsView] = useState<'snapshot' | 'detailed'>('snapshot')
   const [highlightedBillIds, setHighlightedBillIds] = useState<Set<string>>(new Set())
+  const cinema = useLook() === 'cinema'
   const liveRef = useRef<HTMLDivElement>(null)
   const highlightTimerRef = useRef<number | null>(null)
   const [periodicFormMode, setPeriodicFormMode] = useState<'none' | 'add' | string>('none') // 'string' = editing that bill's id
@@ -240,6 +243,8 @@ export function UpcomingPayments() {
       {/* Window toggle */}
       <SegmentedControl value={window_} onChange={setWindow} options={WINDOWS.map((w) => ({ value: w.id, label: w.label }))} />
 
+      {cinema && <MoneyHorizon headline={`Live funds available${view === 'combined' ? '' : `, ${view === 'mimi' ? state.secondaryName : state.primaryName}`}`} value={liveFundsAvailable} over={isOverspent} note={isOverspent ? `Overspent for this ${window_}: funds run out before payday.` : `Free to spend this ${window_}. About ${formatCurrency(safe.dailyAllowance)} a day until payday.`} />}
+
       {/* HERO: LIVE FUNDS AVAILABLE — the centerpiece of the entire section */}
       <div
         ref={liveRef}
@@ -266,6 +271,7 @@ export function UpcomingPayments() {
           }}
         />
         <div className="relative z-10">
+          {!cinema && <>
           <p className={cn('text-xs font-bold uppercase tracking-[0.25em]', isOverspent ? 'text-rose-300' : 'text-cyan-300')}>
             Live Funds Available {view !== 'combined' && <span className="capitalize">— {view}'s view</span>}
           </p>
@@ -279,6 +285,7 @@ export function UpcomingPayments() {
           >
             <CountUp value={liveFundsAvailable} prefix="$" decimals={2} duration={1.2} />
           </div>
+          </>}
           {isOverspent ? (
             <p className="mt-3 text-rose-200 font-semibold text-sm md:text-base animate-pulse">
               ⚠ OVERSPENT for this {window_} — funds run out before pay day. Cut spend or move money in.

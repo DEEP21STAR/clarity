@@ -14,6 +14,8 @@ import { TopNotice } from './TopNotice'
 import { MonthRecapCard } from './MonthRecapCard'
 import { computeLiveFunds, applyQuickEntry, undoQuickEntry, type QuickEntry, type QuickCategory } from '@/lib/liveFunds'
 import { addDaysIso, daysBetweenIso, incomeOnDate, nextMonthlyDueDate, nzNetIncome, auNetIncome, monthlyEquivalent, generateInsights } from '@/lib/logic'
+import { useLook } from '@/lib/look'
+import { MoneyHorizon } from './MoneyHorizon'
 import { cn, formatCurrency, formatShortDate, todayIso } from '@/lib/utils'
 
 const INSIGHT_TAB: Record<string, string> = { overspend: 'budgets', 'low-savings-rate': 'networth', 'healthy-savings-rate': 'networth', 'high-fixed-costs': 'upcoming', 'high-interest-debt': 'debts', 'no-savings-buffer': 'networth' }
@@ -37,6 +39,7 @@ export function MobileHome({ onOpenMenu, onNavigate }: { onOpenMenu: () => void;
 
   const lf = useMemo(() => computeLiveFunds(state, today, 'week', view), [state, today, view])
   const isOverspent = lf.liveFundsAvailable < 0
+  const cinema = useLook() === 'cinema'
   const heroPulse = useStatusPulse(isOverspent)
   const safe = useMemo(() => computeSafeToSpend(state, today, view), [state, today, view])
 
@@ -87,11 +90,13 @@ export function MobileHome({ onOpenMenu, onNavigate }: { onOpenMenu: () => void;
         </button>
       </div>
 
+      {cinema && <MoneyHorizon headline="Free to spend, next 7 days" value={lf.liveFundsAvailable} over={isOverspent} note={isOverspent ? 'Overspent: bills due this week are more than you have.' : `About ${formatCurrency(safe.dailyAllowance)} a day until payday.`} />}
+
       <section aria-label="Live Funds Available" className={cn('ux-glass border border-white/10 p-5', isOverspent && 'overspend-alert')}>
-        <div className="flex items-center gap-2 text-sm font-semibold text-white/70"><Wallet className="w-4 h-4" /> Free to spend · 7 days</div>
-        <div className={cn('mt-2 font-black tabular-nums break-words', heroAmountSize(lf.liveFundsAvailable), isOverspent ? 'text-rose-300' : 'ux-hero-number', heroPulse && 'hero-pulse')} data-testid="live-funds">
+        <div className="flex items-center gap-2 text-sm font-semibold text-white/70"><Wallet className="w-4 h-4" /> {cinema ? 'How that adds up' : 'Free to spend · 7 days'}</div>
+        {!cinema && <div className={cn('mt-2 font-black tabular-nums break-words', heroAmountSize(lf.liveFundsAvailable), isOverspent ? 'text-rose-300' : 'ux-hero-number', heroPulse && 'hero-pulse')} data-testid="live-funds">
           <CountUp value={lf.liveFundsAvailable} prefix="$" decimals={2} duration={1} />
-        </div>
+        </div>}
         {isOverspent && <p className="mt-1 text-sm font-semibold text-rose-300">Overspent — bills due this week exceed what you have.</p>}
         <div className="mt-4" role="img" aria-label={`Bills due this window ${formatCurrency(lf.billsInWindow)} of ${formatCurrency(total)} available`}>
           <div className="h-3 rounded-full bg-white/10 overflow-hidden flex">
