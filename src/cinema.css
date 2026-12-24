@@ -40,7 +40,7 @@
 .hz-play:focus-visible { border-radius: 50%; }
 .hz-low { margin-top: 2px; min-height: 32px; font-size: 15px; color: #c9e2eb; text-align: left; }
 .hz-low b { color: #fff; }
-@media (max-width: 640px) { .hz { min-height: 520px; height: calc(100svh - 215px); max-height: 680px; margin-inline: -4px; } .hz-foot { padding-top: 54px; } .hz-note { font-size: 15px; } .hz-tag { font-size: 13px; } .hz-tag b { max-width: 110px; display: inline-block; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; } }
+@media (max-width: 640px) { .hz { min-height: 520px; height: calc(100svh - 215px); max-height: 680px; margin-inline: -4px; } .hz-foot { padding-top: 54px; padding-right: 86px; } .hz-read { gap: 8px; } /* keeps figures clear of the round Add button */ .hz-note { font-size: 15px; } .hz-tag { font-size: 13px; } .hz-tag b { max-width: 110px; display: inline-block; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; } }
 @media (prefers-reduced-motion: reduce) { .hz-canvas { transition: none; } }
 
 html[data-look='cinema'] .glass-panel { background: linear-gradient(180deg, color-mix(in oklab, var(--tab-tint, #22d3ee) 9%, #0a121f) 0, #080e19 62%); backdrop-filter: none; -webkit-backdrop-filter: none; }
